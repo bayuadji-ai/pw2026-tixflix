@@ -1,69 +1,207 @@
-import Image from "next/image";
+import Link from "next/link";
+import { prisma } from "@/lib/prisma";
+import MovieCard from "@/components/MovieCard";
 
-export default function Home() {
+export const dynamic = "force-dynamic";
+
+export const metadata = {
+  title: "Beranda | TixFlix",
+  description: "Temukan film pilihan dan cek jadwal tayang terbaru di TixFlix.",
+};
+
+export default async function Home() {
+  const [films, genres, totalFilm, totalStudio] = await Promise.all([
+    prisma.film.findMany({
+      include: {
+        genres: true,
+      },
+      orderBy: {
+        id: "desc",
+      },
+      take: 8,
+    }),
+    prisma.genre.findMany({
+      include: {
+        _count: {
+          select: { films: true },
+        },
+      },
+      orderBy: {
+        nama: "asc",
+      },
+    }),
+    prisma.film.count(),
+    prisma.studio.count(),
+  ]);
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.js
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+    <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
+      <section className="grid grid-cols-1 gap-8 border border-zinc-200 bg-white p-6 sm:p-10 lg:grid-cols-[1fr_260px] lg:items-center dark:border-zinc-800 dark:bg-zinc-900">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-widest text-red-600 dark:text-red-400">
+            Bioskop &amp; Jadwal Tayang
           </p>
+          <h1 className="mt-3 text-3xl font-bold tracking-tight text-zinc-900 sm:text-5xl dark:text-zinc-100">
+            Pilih film favoritmu di TixFlix
+            <span className="text-red-600">.</span>
+          </h1>
+          <p className="mt-4 max-w-xl text-base leading-relaxed text-zinc-600 dark:text-zinc-400">
+            Cek daftar film yang tersedia, saring berdasarkan genre, lalu lihat
+            jam tayang dan sisa kursi studio dengan cepat.
+          </p>
+
+          <div className="mt-7 flex flex-wrap gap-3">
+            <Link
+              href="/film"
+              className="inline-flex h-11 items-center justify-center bg-zinc-900 px-6 text-sm font-medium text-white transition hover:bg-zinc-700 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300"
+            >
+              Jelajahi Katalog Film
+            </Link>
+            <a
+              href="#sedang-tayang"
+              className="inline-flex h-11 items-center justify-center border border-zinc-300 bg-white px-6 text-sm font-medium text-zinc-800 transition hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+            >
+              Lihat Film Terbaru
+            </a>
+          </div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+
+        <div className="grid grid-cols-2 gap-4 lg:grid-cols-1">
+          <div className="border border-zinc-200 bg-zinc-50 p-4 dark:border-zinc-800 dark:bg-zinc-950">
+            <p className="text-2xl font-bold text-zinc-900 dark:text-zinc-100">
+              {totalFilm}
+            </p>
+            <p className="mt-1 text-xs font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+              Film Tersedia
+            </p>
+          </div>
+          <div className="border border-zinc-200 bg-zinc-50 p-4 dark:border-zinc-800 dark:bg-zinc-950">
+            <p className="text-2xl font-bold text-zinc-900 dark:text-zinc-100">
+              {totalStudio}
+            </p>
+            <p className="mt-1 text-xs font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+              Studio Aktif
+            </p>
+          </div>
         </div>
-      </main>
-    </div>
+      </section>
+
+      {genres.length > 0 && (
+        <section className="mt-12">
+          <div className="mb-5 flex flex-col gap-1 border-b border-zinc-200 pb-3 sm:flex-row sm:items-end sm:justify-between dark:border-zinc-800">
+            <h2 className="text-xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100">
+              Jelajah Genre
+            </h2>
+            <p className="text-sm text-zinc-500 dark:text-zinc-400">
+              Pilih genre untuk menyaring daftar film di katalog.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
+            {genres.map((genre) => (
+              <Link
+                key={genre.id}
+                href={`/film?genre=${encodeURIComponent(genre.nama)}`}
+                className="group flex items-center justify-between gap-2 border border-zinc-200 bg-white px-4 py-3 text-sm transition hover:border-zinc-900 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-zinc-300"
+              >
+                <span className="truncate font-medium text-zinc-900 group-hover:text-red-600 dark:text-zinc-100 dark:group-hover:text-red-400">
+                  {genre.nama}
+                </span>
+                <span className="shrink-0 bg-zinc-100 px-2 py-0.5 text-xs font-medium text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400">
+                  {genre._count.films} film
+                </span>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <section id="sedang-tayang" className="mt-12 scroll-mt-8">
+        <div className="mb-6 flex flex-col gap-2 border-b border-zinc-200 pb-4 sm:flex-row sm:items-end sm:justify-between dark:border-zinc-800">
+          <div>
+            <h2 className="text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100">
+              Film Terbaru
+            </h2>
+            <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
+              Menampilkan hingga 8 film terbaru dari katalog TixFlix.
+            </p>
+          </div>
+
+          <Link
+            href="/film"
+            className="text-sm font-medium text-red-600 hover:underline dark:text-red-400"
+          >
+            Lihat Semua Film &rarr;
+          </Link>
+        </div>
+
+        {films.length === 0 ? (
+          <div className="border border-dashed border-zinc-300 bg-white p-12 text-center dark:border-zinc-700 dark:bg-zinc-900">
+            <p className="text-base font-medium text-zinc-700 dark:text-zinc-300">
+              Belum ada film yang tersedia saat ini.
+            </p>
+            <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
+              Silakan cek kembali nanti atau buka halaman katalog.
+            </p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+            {films.map((film) => (
+              <MovieCard key={film.id} film={film} />
+            ))}
+          </div>
+        )}
+      </section>
+
+      <section className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-2">
+        <div className="flex flex-col justify-between border border-zinc-200 bg-white p-6 sm:p-8 dark:border-zinc-800 dark:bg-zinc-900">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-widest text-zinc-500 dark:text-zinc-400">
+              Katalog Lengkap
+            </p>
+            <h2 className="mt-2 text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100">
+              Cari film sesuai selera
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
+              Jelajahi seluruh koleksi film TixFlix, cari judul tertentu, lalu
+              cek jadwal dan sisa kursi studio.
+            </p>
+          </div>
+
+          <div className="mt-6">
+            <Link
+              href="/film"
+              className="inline-flex h-10 items-center justify-center bg-zinc-900 px-5 text-sm font-medium text-white transition hover:bg-zinc-700 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300"
+            >
+              Buka Katalog &rarr;
+            </Link>
+          </div>
+        </div>
+
+        <div className="flex flex-col justify-between border border-zinc-200 bg-zinc-900 p-6 text-white sm:p-8 dark:border-zinc-700 dark:bg-zinc-950">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-widest text-red-400">
+              Rekomendasi TMDB
+            </p>
+            <h2 className="mt-2 text-2xl font-bold tracking-tight">
+              Film Populer Minggu Ini
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-zinc-300">
+              Lihat deretan film populer terbaru dari TMDB sebagai referensi
+              tontonan kamu berikutnya.
+            </p>
+          </div>
+
+          <div className="mt-6">
+            <Link
+              href="/populer"
+              className="inline-flex h-10 items-center justify-center bg-white px-5 text-sm font-medium text-zinc-900 transition hover:bg-zinc-200"
+            >
+              Lihat Film Populer &rarr;
+            </Link>
+          </div>
+        </div>
+      </section>
+    </main>
   );
 }
