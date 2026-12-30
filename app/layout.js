@@ -1,33 +1,86 @@
-import { Geist, Geist_Mono, Playfair_Display } from "next/font/google";
+import Link from "next/link";
+import { Geist_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
 
-const geist = Geist({ variable: "--font-sans", subsets: ["latin"] });
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
-const playfair = Playfair_Display({
+const sans = Plus_Jakarta_Sans({ variable: "--font-sans", subsets: ["latin"] });
+const heading = Plus_Jakarta_Sans({
   variable: "--font-heading",
   subsets: ["latin"],
 });
+const mono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 
 export const metadata = {
   title: "TixFlix",
   description: "Pemesanan tiket bioskop online",
 };
 
+const kolom = [
+  [
+    "Jelajahi",
+    [
+      ["/film", "Film"],
+      ["/populer", "Film Populer"],
+      ["/tentang", "Tentang"],
+    ],
+  ],
+  [
+    "Akun",
+    [
+      ["/login", "Masuk"],
+      ["/register", "Daftar"],
+    ],
+  ],
+];
+
 export default function RootLayout({ children }) {
   return (
     <html
       lang="id"
-      className={`${geist.variable} ${geistMono.variable} ${playfair.variable} h-full antialiased`}
+      className={`${sans.variable} ${heading.variable} ${mono.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">
         <Navbar />
         <div className="mx-auto w-full max-w-6xl flex-1">{children}</div>
-        <footer className="border-t-2 border-foreground py-6 text-center text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
-          TixFlix © 2026
+        <footer className="mt-16 bg-card">
+          <div className="h-1 bg-gradient-to-r from-primary via-accent to-transparent" />
+          <div className="mx-auto max-w-6xl px-6 py-12">
+            <div className="grid gap-10 sm:grid-cols-4">
+              <div className="sm:col-span-2">
+                <p className="font-heading text-2xl font-extrabold">
+                  Tix<span className="text-accent">Flix</span>
+                </p>
+                <p className="mt-3 max-w-xs text-sm text-muted-foreground">
+                  Pilih film, ambil kursi favorit, langsung nonton. Tanpa antre
+                  di loket.
+                </p>
+              </div>
+              {kolom.map(([judul, links]) => (
+                <nav
+                  key={judul}
+                  aria-label={judul}
+                  className="flex flex-col items-start gap-2 text-sm"
+                >
+                  <p className="mb-1 text-xs font-bold uppercase tracking-widest text-accent">
+                    {judul}
+                  </p>
+                  {links.map(([href, label]) => (
+                    <Link
+                      key={href}
+                      href={href}
+                      className="text-muted-foreground hover:text-foreground"
+                    >
+                      {label}
+                    </Link>
+                  ))}
+                </nav>
+              ))}
+            </div>
+            <div className="mt-10 flex flex-col gap-2 border-t pt-6 text-xs text-muted-foreground sm:flex-row sm:justify-between">
+              <p>© 2026 TixFlix. Tugas Besar Praktikum Web 2026/2027.</p>
+              <p>Bayu · Rafi · Rian · Kevin · Bagas</p>
+            </div>
+          </div>
         </footer>
       </body>
     </html>
