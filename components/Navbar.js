@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
+import { Button } from "@/components/ui/button";
 
 const menu = [
   { href: "/", label: "Beranda" },
@@ -14,6 +15,19 @@ export default function Navbar() {
   const path = usePathname();
   const router = useRouter();
   const { data: session, isPending } = authClient.useSession();
+  const links =
+    session?.user.role === "admin"
+      ? [...menu, { href: "/dashboard", label: "Dashboard" }]
+      : menu;
+
+  const gaya = (href) => {
+    const aktif = href === "/" ? path === "/" : path.startsWith(href);
+    return `px-3 py-1.5 text-xs font-bold uppercase tracking-wider ${
+      aktif
+        ? "bg-foreground text-background"
+        : "text-muted-foreground hover:text-accent"
+    }`;
+  };
 
   async function keluar() {
     await authClient.signOut();
@@ -22,31 +36,41 @@ export default function Navbar() {
   }
 
   return (
-    <nav className="flex flex-wrap items-center gap-4 border-b p-4">
-      <span className="font-bold">TixFlix</span>
-      {menu.map((m) => (
-        <Link
-          key={m.href}
-          href={m.href}
-          aria-current={path === m.href ? "page" : undefined}
-          className={path === m.href ? "font-bold underline" : ""}
-        >
-          {m.label}
+    <header className="sticky top-0 z-10 border-b-2 border-foreground bg-background">
+      <nav className="mx-auto flex max-w-6xl flex-wrap items-center gap-2 px-6 py-4">
+        <Link href="/" className="mr-4 font-heading text-2xl font-black">
+          TixFlix<span className="text-accent">.</span>
         </Link>
-      ))}
-      <div className="ml-auto flex gap-3">
-        {isPending ? null : session ? (
-          <>
-            <span>{session.user.name}</span>
-            <button onClick={keluar}>Keluar</button>
-          </>
-        ) : (
-          <>
-            <Link href="/login">Masuk</Link>
-            <Link href="/register">Daftar</Link>
-          </>
-        )}
-      </div>
-    </nav>
+        {links.map((m) => (
+          <Link
+            key={m.href}
+            href={m.href}
+            className={gaya(m.href)}
+            aria-current={path === m.href ? "page" : undefined}
+          >
+            {m.label}
+          </Link>
+        ))}
+        <div className="ml-auto flex items-center gap-2">
+          {isPending ? null : session ? (
+            <>
+              <span className="text-sm">{session.user.name}</span>
+              <Button variant="outline" onClick={keluar}>
+                Keluar
+              </Button>
+            </>
+          ) : (
+            <>
+              <Link href="/login" className={gaya("/login")}>
+                Masuk
+              </Link>
+              <Link href="/register" className={gaya("/register")}>
+                Daftar
+              </Link>
+            </>
+          )}
+        </div>
+      </nav>
+    </header>
   );
 }
