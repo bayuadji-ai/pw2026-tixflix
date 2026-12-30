@@ -1,0 +1,68 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model Genre {
+  id    Int    @id @default(autoincrement())
+  nama  String @unique
+  films Film[]
+}
+
+model Film {
+  id          Int      @id @default(autoincrement())
+  judul       String
+  sinopsis    String
+  durasiMenit Int
+  posterUrl   String
+  genres      Genre[]
+  jadwal      Jadwal[]
+}
+
+model Studio {
+  id            Int      @id @default(autoincrement())
+  nama          String   @unique
+  jumlahBaris   Int
+  kursiPerBaris Int
+  jadwal        Jadwal[]
+}
+
+model Jadwal {
+  id        Int         @id @default(autoincrement())
+  film      Film        @relation(fields: [filmId], references: [id])
+  filmId    Int
+  studio    Studio      @relation(fields: [studioId], references: [id])
+  studioId  Int
+  mulai     DateTime
+  harga     Int
+  pemesanan Pemesanan[]
+  tiket     Tiket[]
+}
+
+model Pemesanan {
+  id         Int      @id @default(autoincrement())
+  kode       String   @unique
+  userId     String
+  jadwal     Jadwal   @relation(fields: [jadwalId], references: [id])
+  jadwalId   Int
+  totalHarga Int
+  dibuatPada DateTime @default(now())
+  tiket      Tiket[]
+}
+
+model Tiket {
+  id          Int       @id @default(autoincrement())
+  pemesanan   Pemesanan @relation(fields: [pemesananId], references: [id], onDelete: Cascade)
+  pemesananId Int
+  jadwal      Jadwal    @relation(fields: [jadwalId], references: [id])
+  jadwalId    Int
+  nomorKursi  String
+  harga       Int
+
+  @@unique([jadwalId, nomorKursi])
+}
