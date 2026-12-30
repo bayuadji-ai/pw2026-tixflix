@@ -1,6 +1,8 @@
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/session";
 import StudioForm from "./form";
+import TombolHapus from "./hapus";
+import FormUbah from "./ubah";
 
 export const metadata = {
   title: "Studio | TixFlix",
@@ -20,8 +22,10 @@ export default async function Page() {
       ) : (
         <ul>
           {studios.map((s) => (
-            <li key={s.id}>
+            <li key={s.id} className="flex flex-wrap items-center gap-3 py-2">
               {s.nama}: {s.jumlahBaris} baris x {s.kursiPerBaris} kursi
+              <FormUbah studio={s} />
+              <TombolHapus id={s.id} nama={s.nama} />
             </li>
           ))}
         </ul>
