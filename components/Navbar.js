@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 const menu = [
   { href: "/", label: "Beranda" },
   { href: "/film", label: "Film" },
+  { href: "/populer", label: "Populer" },
   { href: "/tentang", label: "Tentang" },
 ];
 
