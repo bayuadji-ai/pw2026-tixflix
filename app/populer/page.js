@@ -1,84 +1,170 @@
-import Image from "next/image";
+import Link from "next/link";
+import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ambilPopulerTMDB } from "@/lib/tmdb";
 
 export const metadata = {
   title: "Film Populer | TixFlix",
-  description: "Daftar film populer referensi dari TMDB",
+  description: "Daftar film populer global dari The Movie Database (TMDB).",
 };
 
-export default async function PopulerPage() {
-  const apiKey = process.env.TMDB_API_KEY;
-  if (!apiKey) {
-    throw new Error("TMDB_API_KEY belum diatur di environment variable.");
-  }
+export default async function PopulerPage({ searchParams }) {
+  const params = await searchParams;
+  const page = Math.max(1, Number(params?.page) || 1);
+  const { results: films, page: halamanAktif, totalPages } =
+    await ambilPopulerTMDB(page);
 
-  const res = await fetch(
-    `https://api.themoviedb.org/3/movie/popular?api_key=${apiKey}&language=id-ID&page=1`,
-    { cache: "no-store" },
-  );
-
-  if (!res.ok) {
-    throw new Error("Data TMDB gagal dimuat, coba lagi.");
-  }
-
-  const data = await res.json();
-  const films = data.results || [];
+  const offsetRank = (halamanAktif - 1) * 20;
 
   return (
-    <main className="flex flex-col gap-6 p-6">
-      <div className="border-b-2 border-foreground pb-4">
-        <p className="text-xs font-bold uppercase tracking-widest text-accent">
-          Referensi TMDB
-        </p>
-        <h1 className="font-heading mt-1 text-3xl font-black">Film Populer</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Daftar film yang sedang populer secara global dari The Movie Database.
-        </p>
-      </div>
+    <main className="relative left-1/2 w-screen -translate-x-1/2">
+      {/* Header Editorial */}
+      <section className="border-b border-border">
+        <div className="mx-auto max-w-[1400px] px-6 pb-10 pt-12 sm:px-10 lg:px-12 lg:pt-14">
+          <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <p className="flex items-center gap-2 font-mono text-xs uppercase tracking-[0.2em] text-accent">
+                <span className="inline-block size-1.5 bg-primary" />
+                Referensi Global · The Movie Database
+              </p>
+              <h1 className="font-heading mt-3 text-4xl font-black uppercase tracking-tight text-foreground sm:text-6xl">
+                Film Populer
+              </h1>
+              <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted-foreground">
+                Peringkat film paling banyak dibicarakan secara global minggu
+                ini langsung dari TMDB API sebagai referensi tontonanmu.
+              </p>
+            </div>
 
-      {films.length === 0 ? (
-        <p className="text-muted-foreground">Belum ada data film populer.</p>
-      ) : (
-        <div className="grid gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-          {films.map((film) => (
-            <article
-              key={film.id}
-              className="flex flex-col border bg-card transition hover:border-foreground"
-            >
-              <div className="relative aspect-[2/3] w-full bg-muted">
-                {film.poster_path ? (
-                  <Image
-                    src={`https://image.tmdb.org/t/p/w500${film.poster_path}`}
-                    alt={film.title}
-                    fill
-                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 33vw, 25vw"
-                    className="object-cover"
-                  />
-                ) : (
-                  <div className="flex h-full items-center justify-center text-xs text-muted-foreground">
-                    Tanpa Poster
-                  </div>
-                )}
-              </div>
-              <div className="flex flex-1 flex-col justify-between p-4">
-                <div>
-                  <h2 className="font-heading text-base font-bold leading-snug">
-                    {film.title}
-                  </h2>
-                  <p className="mt-2 line-clamp-3 text-xs text-muted-foreground">
-                    {film.overview || "Sinopsis belum tersedia."}
-                  </p>
-                </div>
-                <div className="mt-4 flex items-center justify-between border-t pt-3 text-xs font-semibold">
-                  <span>{film.release_date?.slice(0, 4) || "-"}</span>
-                  <span className="text-accent">
-                    ★ {film.vote_average ? film.vote_average.toFixed(1) : "N/A"}
-                  </span>
-                </div>
-              </div>
-            </article>
-          ))}
+            <div className="flex items-center gap-4 font-mono text-xs uppercase tracking-widest text-muted-foreground">
+              <span>
+                HALAMAN {String(halamanAktif).padStart(2, "0")} /{" "}
+                {String(totalPages).padStart(2, "0")}
+              </span>
+              <Link
+                href="/film"
+                className="inline-flex h-10 items-center gap-2 border border-border px-4 text-foreground transition hover:border-accent hover:text-accent"
+              >
+                Katalog Bioskop
+                <ArrowRight className="size-3.5" />
+              </Link>
+            </div>
+          </div>
         </div>
-      )}
+      </section>
+
+      {/* Grid Poster 5 Kolom */}
+      <section className="mx-auto max-w-[1400px] px-6 py-12 sm:px-10 lg:px-12 lg:py-14">
+        {films.length === 0 ? (
+          <div className="border border-dashed border-border p-14 text-center">
+            <p className="font-heading text-lg font-bold text-foreground">
+              Data TMDB belum bisa dimuat.
+            </p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Pastikan <code className="font-mono text-accent">TMDB_API_KEY</code>{" "}
+              sudah terisi di file <code className="font-mono">.env</code>.
+            </p>
+          </div>
+        ) : (
+          <>
+            <div className="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+              {films.map((film, idx) => (
+                <article key={film.id} className="group flex flex-col">
+                  <div className="mb-2 flex items-center justify-between font-mono text-[11px] uppercase tracking-wider">
+                    <span className="text-muted-foreground">
+                      #{String(offsetRank + idx + 1).padStart(2, "0")}
+                    </span>
+                    <span className="font-semibold text-accent">
+                      ★ {film.vote_average ? film.vote_average.toFixed(1) : "N/A"}
+                    </span>
+                  </div>
+
+                  <div className="relative aspect-[2/3] w-full overflow-hidden rounded-[4px] border border-border bg-muted">
+                    {film.poster_path ? (
+                      <img
+                        src={`https://image.tmdb.org/t/p/w500${film.poster_path}`}
+                        alt={film.title}
+                        loading="lazy"
+                        className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]"
+                      />
+                    ) : (
+                      <div className="flex h-full items-center justify-center font-mono text-xs uppercase text-muted-foreground">
+                        Tanpa Poster
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="mt-3">
+                    <div className="flex items-baseline justify-between gap-2">
+                      <h2 className="font-heading line-clamp-1 text-base font-bold tracking-tight text-foreground">
+                        {film.title}
+                      </h2>
+                      <span className="shrink-0 font-mono text-[11px] text-muted-foreground">
+                        {film.release_date?.slice(0, 4) || "-"}
+                      </span>
+                    </div>
+                    <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-muted-foreground">
+                      {film.overview || "Sinopsis belum tersedia dalam Bahasa Indonesia."}
+                    </p>
+                  </div>
+                </article>
+              ))}
+            </div>
+
+            {/* Pagination Tajam */}
+            <div className="mt-14 flex items-center justify-between border-t border-border pt-6">
+              {halamanAktif > 1 ? (
+                <Link
+                  href={`/populer?page=${halamanAktif - 1}`}
+                  className="inline-flex h-10 items-center gap-2 border border-border px-5 font-mono text-xs uppercase tracking-widest text-foreground transition hover:border-accent hover:text-accent"
+                >
+                  <ArrowLeft className="size-3.5" />
+                  Sebelumnya
+                </Link>
+              ) : (
+                <span className="inline-flex h-10 items-center gap-2 border border-border/50 px-5 font-mono text-xs uppercase tracking-widest text-muted-foreground/50">
+                  <ArrowLeft className="size-3.5" />
+                  Sebelumnya
+                </span>
+              )}
+
+              <span className="font-mono text-xs uppercase tracking-widest text-muted-foreground">
+                {String(halamanAktif).padStart(2, "0")} /{" "}
+                {String(totalPages).padStart(2, "0")}
+              </span>
+
+              {halamanAktif < totalPages ? (
+                <Link
+                  href={`/populer?page=${halamanAktif + 1}`}
+                  className="inline-flex h-10 items-center gap-2 border border-border px-5 font-mono text-xs uppercase tracking-widest text-foreground transition hover:border-accent hover:text-accent"
+                >
+                  Berikutnya
+                  <ArrowRight className="size-3.5" />
+                </Link>
+              ) : (
+                <span className="inline-flex h-10 items-center gap-2 border border-border/50 px-5 font-mono text-xs uppercase tracking-widest text-muted-foreground/50">
+                  Berikutnya
+                  <ArrowRight className="size-3.5" />
+                </span>
+              )}
+            </div>
+          </>
+        )}
+      </section>
+
+      {/* Strip Atribusi TMDB */}
+      <section className="border-t border-border bg-card">
+        <div className="mx-auto flex max-w-[1400px] flex-wrap items-center gap-4 px-6 py-6 sm:px-10 lg:px-12">
+          <img
+            src="https://www.themoviedb.org/assets/2/v4/logos/v2/blue_short-8e7b30f73a4020692ccca9c88bafe5dcb6f8a62a4c6bc55cd9ba82bb2cd95f6c.svg"
+            alt="Logo TMDB"
+            className="h-4"
+          />
+          <p className="font-mono text-xs text-muted-foreground">
+            This product uses the TMDB API but is not endorsed or certified by
+            TMDB.
+          </p>
+        </div>
+      </section>
     </main>
   );
 }
