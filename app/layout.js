@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Geist_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
+import CinemaBackdrop from "@/components/CinemaBackdrop";
 
 const sans = Plus_Jakarta_Sans({ variable: "--font-sans", subsets: ["latin"] });
 const heading = Plus_Jakarta_Sans({
@@ -39,7 +40,8 @@ export default function RootLayout({ children }) {
       lang="id"
       className={`${sans.variable} ${heading.variable} ${mono.variable} h-full antialiased`}
     >
-      <body className="flex min-h-full flex-col">
+      <body className="flex min-h-full flex-col overflow-x-clip">
+        <CinemaBackdrop />
         <Navbar />
         <div className="mx-auto w-full max-w-6xl flex-1">{children}</div>
         <footer className="mt-16 bg-card">
