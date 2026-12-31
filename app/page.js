@@ -1,69 +1,318 @@
-import Image from "next/image";
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
+import { prisma } from "@/lib/prisma";
+import { ambilPopulerTMDB, perkayaDaftarFilmTMDB } from "@/lib/tmdb";
+import HeroShowcase from "@/components/HeroShowcase";
+import NowShowingGallery from "@/components/NowShowingGallery";
 
-export default function Home() {
+export const dynamic = "force-dynamic";
+
+export const metadata = {
+  title: "Beranda | TixFlix",
+  description: "Jadwal tayang dan pemesanan tiket bioskop TixFlix.",
+};
+
+function kunciTanggalWIB(tanggal) {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Jakarta",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date(tanggal));
+}
+
+function formatTanggalHeader(tanggal) {
+  return new Intl.DateTimeFormat("id-ID", {
+    weekday: "long",
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: "Asia/Jakarta",
+  })
+    .format(new Date(tanggal))
+    .toUpperCase();
+}
+
+function formatTanggalPendek(tanggal) {
+  return new Intl.DateTimeFormat("id-ID", {
+    day: "2-digit",
+    month: "short",
+    timeZone: "Asia/Jakarta",
+  }).format(new Date(tanggal));
+}
+
+function formatJam(tanggal) {
+  return new Intl.DateTimeFormat("id-ID", {
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+    timeZone: "Asia/Jakarta",
+  }).format(new Date(tanggal));
+}
+
+export default async function Home() {
+  const sekarang = new Date();
+
+  const [filmsDb, genres, totalStudio, populerRes] = await Promise.all([
+    prisma.film.findMany({
+      include: {
+        genres: { orderBy: { nama: "asc" } },
+        jadwal: {
+          include: {
+            studio: true,
+            _count: { select: { tiket: true } },
+          },
+          orderBy: { mulai: "asc" },
+        },
+      },
+      orderBy: { id: "desc" },
+      take: 24,
+    }),
+    prisma.genre.findMany({
+      orderBy: { nama: "asc" },
+    }),
+    prisma.studio.count(),
+    ambilPopulerTMDB(1),
+  ]);
+
+  const films = await perkayaDaftarFilmTMDB(filmsDb);
+  const populerTMDB = populerRes.results.slice(0, 5);
+
+  const heroFilms = films.slice(0, 3).map((film) => {
+    const jadwalAktif =
+      film.jadwal.find((j) => new Date(j.mulai) >= sekarang) || film.jadwal[0];
+
+    return {
+      id: film.id,
+      judul: film.judul,
+      sinopsis: film.sinopsis,
+      durasiMenit: film.durasiMenit,
+      posterUrl: film.posterUrl,
+      backdropUrl: film.backdropUrl,
+      thumbUrl: film.thumbUrl,
+      genres: film.genres.map((g) => g.nama),
+      studioTerdekat: jadwalAktif?.studio?.nama || null,
+      jamTerdekat: jadwalAktif ? formatJam(jadwalAktif.mulai) : null,
+    };
+  });
+
+  const hariIniKunci = kunciTanggalWIB(sekarang);
+  const semuaJadwalMendatang = films.flatMap((film) =>
+    film.jadwal
+      .filter((j) => new Date(j.mulai) >= sekarang)
+      .map((j) => ({ ...j, film })),
+  );
+
+  const jadwalHariIni = semuaJadwalMendatang.filter(
+    (j) => kunciTanggalWIB(j.mulai) === hariIniKunci,
+  );
+  const adaJadwalHariIni = jadwalHariIni.length > 0;
+  const sumberJadwal = adaJadwalHariIni ? jadwalHariIni : semuaJadwalMendatang;
+
+  const mapJadwalPerFilm = new Map();
+  for (const item of sumberJadwal) {
+    if (!mapJadwalPerFilm.has(item.film.id)) {
+      if (mapJadwalPerFilm.size >= 4) continue;
+      mapJadwalPerFilm.set(item.film.id, {
+        film: item.film,
+        daftar: [],
+      });
+    }
+    const entri = mapJadwalPerFilm.get(item.film.id);
+    if (entri.daftar.length < 4) {
+      entri.daftar.push(item);
+    }
+  }
+  const barisJadwal = Array.from(mapJadwalPerFilm.values());
+
+  const galeriFilms = films.map((f) => ({
+    id: f.id,
+    judul: f.judul,
+    durasiMenit: f.durasiMenit,
+    posterUrl: f.posterUrl,
+    genres: f.genres,
+  }));
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.js
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <main className="w-full">
+      <HeroShowcase films={heroFilms} />
+
+      <section
+        id="jadwal-tayang"
+        className="relative left-1/2 w-screen -translate-x-1/2 scroll-mt-16"
+      >
+        <div className="mx-auto max-w-[1400px] px-4 py-12 sm:px-8 sm:py-16 lg:px-12">
+          <div className="flex flex-col gap-2 border-b border-border pb-4 sm:flex-row sm:items-end sm:justify-between">
+            <h2 className="font-heading text-2xl font-black tracking-tight text-foreground sm:text-3xl lg:text-4xl">
+              {adaJadwalHariIni ? "Jadwal Hari Ini" : "Jadwal Terdekat"}
+            </h2>
+            <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground sm:text-xs sm:tracking-[0.15em]">
+              {formatTanggalHeader(sekarang)} · {totalStudio} STUDIO AKTIF
+            </p>
+          </div>
+
+          {barisJadwal.length === 0 ? (
+            <div className="py-10 text-sm text-muted-foreground">
+              Belum ada jadwal tayang mendatang.{" "}
+              <Link href="/film" className="text-accent underline">
+                Buka katalog film
+              </Link>
+              .
+            </div>
+          ) : (
+            <div className="divide-y divide-border">
+              {barisJadwal.map(({ film, daftar }) => (
+                <div
+                  key={film.id}
+                  className="flex flex-col gap-4 py-5 sm:gap-5 sm:py-6 lg:flex-row lg:items-center lg:justify-between"
+                >
+                  <Link
+                    href={`/film/${film.id}`}
+                    className="group flex min-w-0 items-center gap-3.5 sm:gap-4"
+                  >
+                    <div className="relative aspect-[2/3] w-12 shrink-0 overflow-hidden rounded-[2px] border border-border bg-muted sm:w-14">
+                      {film.posterUrl && (
+                        <img
+                          src={film.posterUrl}
+                          alt={`Poster ${film.judul}`}
+                          className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+                        />
+                      )}
+                    </div>
+
+                    <div className="min-w-0">
+                      <h3 className="font-heading truncate text-lg font-bold tracking-tight text-foreground transition-colors group-hover:text-accent sm:text-xl">
+                        {film.judul}
+                      </h3>
+                      <p className="mt-1 truncate font-mono text-[11px] uppercase tracking-wider text-muted-foreground sm:text-xs">
+                        {film.genres.map((g) => g.nama).join(", ") || "Umum"} ·{" "}
+                        {film.durasiMenit} MNT
+                      </p>
+                    </div>
+                  </Link>
+
+                  <div className="grid grid-cols-2 gap-2.5 sm:flex sm:flex-wrap sm:gap-3">
+                    {daftar.map((item, idx) => {
+                      const kapasitas =
+                        item.studio.jumlahBaris * item.studio.kursiPerBaris;
+                      const sisa = Math.max(0, kapasitas - item._count.tiket);
+                      const penuh = sisa === 0;
+                      const highlight = idx === 0 && !penuh;
+
+                      return (
+                        <Link
+                          key={item.id}
+                          href={`/film/${film.id}`}
+                          className={`group flex min-w-0 flex-col border px-3 py-2.5 transition sm:min-w-[140px] sm:px-4 sm:py-3 ${
+                            penuh
+                              ? "border-border bg-background/40 opacity-50"
+                              : highlight
+                                ? "border-primary/80 bg-card hover:bg-primary/10"
+                                : "border-border bg-card/70 hover:border-accent"
+                          }`}
+                        >
+                          <div className="flex items-baseline justify-between gap-2">
+                            <span
+                              className={`font-mono text-base font-bold leading-none sm:text-lg ${
+                                highlight
+                                  ? "text-accent"
+                                  : "text-foreground group-hover:text-accent"
+                              }`}
+                            >
+                              {formatJam(item.mulai)}
+                            </span>
+                            {!adaJadwalHariIni && (
+                              <span className="font-mono text-[10px] uppercase text-muted-foreground">
+                                {formatTanggalPendek(item.mulai)}
+                              </span>
+                            )}
+                          </div>
+                          <span className="mt-1.5 line-clamp-1 font-mono text-[10px] text-muted-foreground sm:text-[11px]">
+                            {item.studio.nama} ·{" "}
+                            {penuh ? "Penuh" : `Sisa ${sisa}`}
+                          </span>
+                        </Link>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+      </section>
+
+      <NowShowingGallery films={galeriFilms} genres={genres} />
+
+      <section className="relative left-1/2 w-screen -translate-x-1/2 border-y border-border bg-card">
+        <div className="mx-auto max-w-[1400px] px-4 py-12 sm:px-8 sm:py-16 lg:px-12">
+          <div className="flex flex-col gap-4 border-b border-border pb-5 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-accent">
+                Referensi Global · TMDB
+              </p>
+              <h2 className="font-heading mt-1.5 text-2xl font-black tracking-tight text-foreground sm:text-3xl">
+                Film Populer Minggu Ini
+              </h2>
+            </div>
+
+            <Link
+              href="/populer"
+              className="group inline-flex h-10 w-full items-center justify-center gap-2 border border-border px-5 font-mono text-xs uppercase tracking-widest text-foreground transition hover:border-accent hover:text-accent sm:w-auto"
+            >
+              Jelajahi Semua
+              <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
+            </Link>
+          </div>
+
+          {populerTMDB.length > 0 ? (
+            <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-6 lg:grid-cols-5">
+              {populerTMDB.map((film) => (
+                <Link
+                  key={film.id}
+                  href="/populer"
+                  className="group flex flex-col"
+                >
+                  <div className="relative aspect-[2/3] w-full overflow-hidden rounded-[2px] border border-border bg-muted">
+                    {film.poster_path ? (
+                      <img
+                        src={`https://image.tmdb.org/t/p/w500${film.poster_path}`}
+                        alt={film.title}
+                        loading="lazy"
+                        className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]"
+                      />
+                    ) : (
+                      <div className="flex h-full items-center justify-center font-mono text-xs text-muted-foreground">
+                        Tanpa Poster
+                      </div>
+                    )}
+                  </div>
+                  <div className="mt-3 flex items-center justify-between font-mono text-xs">
+                    <span className="font-semibold text-accent">
+                      ★ {film.vote_average ? film.vote_average.toFixed(1) : "N/A"}
+                    </span>
+                    <span className="text-muted-foreground">
+                      {film.release_date?.slice(0, 4) || "-"}
+                    </span>
+                  </div>
+                  <h3 className="font-heading mt-1 line-clamp-1 text-sm font-bold text-foreground transition-colors group-hover:text-accent">
+                    {film.title}
+                  </h3>
+                </Link>
+              ))}
+            </div>
+          ) : (
+            <p className="mt-5 text-sm text-muted-foreground">
+              Intip daftar film populer secara global dari The Movie Database di
+              halaman{" "}
+              <Link href="/populer" className="text-accent underline">
+                Film Populer
+              </Link>
+              .
+            </p>
+          )}
         </div>
-      </main>
-    </div>
+      </section>
+    </main>
   );
 }

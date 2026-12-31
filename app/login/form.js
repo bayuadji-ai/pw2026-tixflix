@@ -4,14 +4,12 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 
 export default function LoginForm() {
   const router = useRouter();
   const [pesan, setPesan] = useState("");
   const [loading, setLoading] = useState(false);
+  const [lihatPassword, setLihatPassword] = useState(false);
 
   async function masuk(e) {
     e.preventDefault();
@@ -31,59 +29,92 @@ export default function LoginForm() {
       return;
     }
     const { data: sesi } = await authClient.getSession();
-    router.push(sesi?.user.role === "admin" ? "/dashboard" : "/");
+    router.push(sesi?.user?.role === "admin" ? "/dashboard" : "/");
     router.refresh();
   }
 
   return (
-    <div className="mx-auto mt-16 w-full max-w-sm px-4">
+    <section className="flex min-h-[calc(100svh-12rem)] w-full items-center justify-center px-4 py-16 sm:px-6">
       <form
         onSubmit={masuk}
-        className="flex flex-col gap-4 rounded-xl border bg-card p-8 shadow-lg"
+        className="w-full max-w-[420px] border border-white/10 bg-card/70 p-8 backdrop-blur-sm sm:p-10"
       >
-        <div className="text-center">
-          <h1 className="font-heading text-2xl font-extrabold">
-            Selamat datang
-          </h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Masuk buat pesan tiket
-          </p>
+        <h1 className="font-heading mb-8 text-center text-3xl font-bold tracking-tight text-foreground">
+          Masuk
+        </h1>
+
+        <div className="space-y-6">
+          <div className="space-y-2">
+            <label
+              htmlFor="email"
+              className="block text-[11px] font-medium uppercase tracking-[0.16em] text-muted-foreground"
+            >
+              Email
+            </label>
+            <input
+              id="email"
+              name="email"
+              type="email"
+              autoComplete="email"
+              placeholder="nama@email.com"
+              required
+              className="h-11 w-full rounded-none border border-white/15 bg-background/60 px-3.5 text-sm text-foreground placeholder:text-muted-foreground/50 transition-colors focus:border-white/45 focus:outline-none"
+            />
+          </div>
+
+          <div className="space-y-2">
+            <div className="flex items-center justify-between">
+              <label
+                htmlFor="password"
+                className="block text-[11px] font-medium uppercase tracking-[0.16em] text-muted-foreground"
+              >
+                Password
+              </label>
+              <button
+                type="button"
+                aria-pressed={lihatPassword}
+                onClick={() => setLihatPassword((prev) => !prev)}
+                className="cursor-pointer text-[11px] text-muted-foreground transition-colors hover:text-foreground"
+              >
+                {lihatPassword ? "Sembunyikan" : "Tampilkan"}
+              </button>
+            </div>
+            <input
+              id="password"
+              name="password"
+              type={lihatPassword ? "text" : "password"}
+              autoComplete="current-password"
+              placeholder="••••••••"
+              required
+              className="h-11 w-full rounded-none border border-white/15 bg-background/60 px-3.5 text-sm text-foreground placeholder:text-muted-foreground/50 transition-colors focus:border-white/45 focus:outline-none"
+            />
+          </div>
+
+          {pesan && (
+            <p role="alert" className="text-sm text-destructive">
+              {pesan}
+            </p>
+          )}
+
+          <button
+            type="submit"
+            disabled={loading}
+            className="mt-2 h-11 w-full cursor-pointer bg-primary text-xs font-semibold uppercase tracking-[0.18em] text-primary-foreground transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {loading ? "Memproses..." : "Masuk"}
+          </button>
         </div>
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="email">Email</Label>
-          <Input
-            id="email"
-            name="email"
-            type="email"
-            autoComplete="email"
-            required
-          />
-        </div>
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="password">Password</Label>
-          <Input
-            id="password"
-            name="password"
-            type="password"
-            autoComplete="current-password"
-            required
-          />
-        </div>
-        {pesan && (
-          <p role="alert" className="text-sm text-destructive">
-            {pesan}
-          </p>
-        )}
-        <Button type="submit" disabled={loading}>
-          {loading ? "Memproses..." : "Masuk"}
-        </Button>
-        <p className="text-center text-sm text-muted-foreground">
+
+        <p className="mt-8 text-center text-sm text-muted-foreground">
           Belum punya akun?{" "}
-          <Link href="/register" className="text-accent hover:underline">
+          <Link
+            href="/register"
+            className="text-foreground underline decoration-white/30 underline-offset-4 transition-colors hover:text-accent hover:decoration-accent"
+          >
             Daftar
           </Link>
         </p>
       </form>
-    </div>
+    </section>
   );
 }
