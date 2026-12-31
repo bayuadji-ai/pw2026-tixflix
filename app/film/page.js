@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Clapperboard, Film, RotateCcw, Search } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import MovieCard from "@/components/MovieCard";
 
@@ -63,106 +64,120 @@ export default async function KatalogFilmPage({ searchParams }) {
   const adaFilter = Boolean(q || genreAktif);
 
   return (
-    <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
-      <div className="mb-8 flex flex-col gap-2">
-        <h1 className="text-3xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100">
-          Katalog Film
+    <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
+      <div className="mb-8">
+        <span className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3.5 py-1 text-xs font-semibold uppercase tracking-widest text-accent">
+          <Clapperboard className="size-3.5" />
+          Daftar Film
+        </span>
+        <h1 className="font-heading mt-4 text-3xl font-black tracking-tight text-foreground sm:text-4xl">
+          Katalog Film<span className="text-accent">.</span>
         </h1>
-        <p className="text-zinc-600 dark:text-zinc-400">
-          Temukan film pilihan dan lihat jadwal tayang yang tersedia di TixFlix.
+        <p className="mt-2 text-sm text-muted-foreground sm:text-base">
+          Temukan film pilihan dan cek jadwal tayang yang tersedia di TixFlix.
         </p>
       </div>
 
-      <section className="mb-8 flex flex-col gap-4 border border-zinc-200 bg-white p-4 sm:p-5 dark:border-zinc-800 dark:bg-zinc-900">
-        <form
-          key={`${q}-${genreAktif}`}
-          action="/film"
-          method="GET"
-          className="flex flex-col gap-3 sm:flex-row"
-        >
-          {genreAktif && (
-            <input type="hidden" name="genre" value={genreAktif} />
-          )}
+      <section className="relative mb-8 overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-card via-card/90 to-background p-5 sm:p-6">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-primary/15 blur-3xl"
+        />
 
-          <input
-            type="text"
-            name="q"
-            defaultValue={q}
-            placeholder="Cari judul film..."
-            aria-label="Cari judul film"
-            className="h-10 flex-1 border border-zinc-300 bg-white px-3 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:border-zinc-300"
-          />
-
-          <div className="flex gap-2">
-            <button
-              type="submit"
-              className="h-10 cursor-pointer bg-zinc-900 px-5 text-sm font-medium text-white transition hover:bg-zinc-700 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300"
-            >
-              Cari
-            </button>
-
-            {adaFilter && (
-              <Link
-                href="/film"
-                className="inline-flex h-10 items-center justify-center border border-zinc-300 bg-white px-4 text-sm font-medium text-zinc-700 transition hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800"
-              >
-                Reset
-              </Link>
+        <div className="relative flex flex-col gap-5">
+          <form
+            key={`${q}-${genreAktif}`}
+            action="/film"
+            method="GET"
+            className="flex flex-col gap-3 sm:flex-row"
+          >
+            {genreAktif && (
+              <input type="hidden" name="genre" value={genreAktif} />
             )}
-          </div>
-        </form>
 
-        {genres.length > 0 && (
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="mr-1 text-xs font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
-              Genre:
-            </span>
+            <div className="relative flex-1">
+              <Search className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+              <input
+                type="text"
+                name="q"
+                defaultValue={q}
+                placeholder="Cari judul film..."
+                aria-label="Cari judul film"
+                className="h-11 w-full rounded-full border border-white/15 bg-background/80 pl-11 pr-4 text-sm text-foreground placeholder:text-muted-foreground transition focus:border-primary/60 focus:outline-none focus:ring-2 focus:ring-primary/20"
+              />
+            </div>
 
-            <Link
-              href={buatUrlFilter(q, "")}
-              className={`border px-3 py-1 text-xs font-medium transition ${
-                !genreAktif
-                  ? "border-zinc-900 bg-zinc-900 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-900"
-                  : "border-zinc-300 bg-white text-zinc-700 hover:border-zinc-500 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:border-zinc-500"
-              }`}
-            >
-              Semua
-            </Link>
+            <div className="flex gap-2">
+              <button
+                type="submit"
+                className="inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground shadow-lg shadow-primary/25 transition hover:bg-primary/90"
+              >
+                <Search className="size-4" />
+                Cari
+              </button>
 
-            {genres.map((genre) => {
-              const aktif =
-                genre.nama.toLowerCase() === genreAktif.toLowerCase();
-
-              return (
+              {adaFilter && (
                 <Link
-                  key={genre.id}
-                  href={buatUrlFilter(q, genre.nama)}
-                  className={`border px-3 py-1 text-xs font-medium transition ${
-                    aktif
-                      ? "border-zinc-900 bg-zinc-900 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-900"
-                      : "border-zinc-300 bg-white text-zinc-700 hover:border-zinc-500 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:border-zinc-500"
-                  }`}
+                  href="/film"
+                  className="inline-flex h-11 items-center justify-center gap-2 rounded-full border border-white/15 bg-white/5 px-5 text-sm font-semibold text-foreground transition hover:bg-white/10"
                 >
-                  {genre.nama}
+                  <RotateCcw className="size-3.5" />
+                  Reset
                 </Link>
-              );
-            })}
-          </div>
-        )}
+              )}
+            </div>
+          </form>
+
+          {genres.length > 0 && (
+            <div className="flex flex-wrap items-center gap-2 border-t border-white/10 pt-4">
+              <span className="mr-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                Genre
+              </span>
+
+              <Link
+                href={buatUrlFilter(q, "")}
+                className={`rounded-full border px-4 py-1.5 text-xs font-semibold transition ${
+                  !genreAktif
+                    ? "border-primary bg-primary text-primary-foreground shadow-md shadow-primary/25"
+                    : "border-white/10 bg-background/60 text-muted-foreground hover:border-primary/50 hover:bg-primary/10 hover:text-accent"
+                }`}
+              >
+                Semua
+              </Link>
+
+              {genres.map((genre) => {
+                const aktif =
+                  genre.nama.toLowerCase() === genreAktif.toLowerCase();
+
+                return (
+                  <Link
+                    key={genre.id}
+                    href={buatUrlFilter(q, genre.nama)}
+                    className={`rounded-full border px-4 py-1.5 text-xs font-semibold transition ${
+                      aktif
+                        ? "border-primary bg-primary text-primary-foreground shadow-md shadow-primary/25"
+                        : "border-white/10 bg-background/60 text-muted-foreground hover:border-primary/50 hover:bg-primary/10 hover:text-accent"
+                    }`}
+                  >
+                    {genre.nama}
+                  </Link>
+                );
+              })}
+            </div>
+          )}
+        </div>
       </section>
 
       {adaFilter && (
-        <p className="mb-4 text-sm text-zinc-600 dark:text-zinc-400">
+        <p className="mb-5 text-sm text-muted-foreground">
           Menampilkan{" "}
-          <span className="font-semibold text-zinc-900 dark:text-zinc-100">
-            {films.length}
-          </span>{" "}
+          <span className="font-semibold text-foreground">{films.length}</span>{" "}
           film
           {q && (
             <>
               {" "}
               untuk pencarian{" "}
-              <span className="font-semibold text-zinc-900 dark:text-zinc-100">
+              <span className="font-semibold text-foreground">
                 &ldquo;{q}&rdquo;
               </span>
             </>
@@ -171,9 +186,7 @@ export default async function KatalogFilmPage({ searchParams }) {
             <>
               {" "}
               di genre{" "}
-              <span className="font-semibold text-zinc-900 dark:text-zinc-100">
-                {genreAktif}
-              </span>
+              <span className="font-semibold text-accent">{genreAktif}</span>
             </>
           )}
           .
@@ -181,13 +194,16 @@ export default async function KatalogFilmPage({ searchParams }) {
       )}
 
       {films.length === 0 ? (
-        <div className="border border-dashed border-zinc-300 p-12 text-center dark:border-zinc-700">
-          <p className="text-base font-medium text-zinc-700 dark:text-zinc-300">
+        <div className="rounded-3xl border border-dashed border-white/15 bg-card/50 p-12 text-center">
+          <span className="mx-auto flex size-12 items-center justify-center rounded-2xl bg-primary/15 text-accent">
+            <Film className="size-6" />
+          </span>
+          <p className="mt-4 text-base font-semibold text-foreground">
             {adaFilter
               ? "Film yang kamu cari tidak ditemukan."
               : "Belum ada film yang tersedia saat ini."}
           </p>
-          <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
+          <p className="mt-1 text-sm text-muted-foreground">
             {adaFilter
               ? "Coba ubah kata kunci pencarian atau pilih genre lain."
               : "Silakan cek kembali beberapa saat lagi."}
@@ -195,7 +211,7 @@ export default async function KatalogFilmPage({ searchParams }) {
           {adaFilter && (
             <Link
               href="/film"
-              className="mt-4 inline-flex items-center border border-zinc-900 bg-zinc-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-zinc-700 dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300"
+              className="mt-6 inline-flex h-10 items-center justify-center rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground shadow-lg shadow-primary/25 transition hover:bg-primary/90"
             >
               Lihat Semua Film
             </Link>
