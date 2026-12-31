@@ -96,7 +96,7 @@ export default async function TentangPage() {
         {backdropKolase.length > 0 && (
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-0 grid h-[540px] grid-cols-1 overflow-hidden opacity-25 [mask-image:linear-gradient(to_bottom,black_35%,transparent_100%)] sm:grid-cols-3"
+            className="pointer-events-none absolute inset-x-0 top-0 grid h-[380px] grid-cols-1 overflow-hidden opacity-25 [mask-image:linear-gradient(to_bottom,black_35%,transparent_100%)] sm:h-[460px] sm:grid-cols-3 lg:h-[540px]"
           >
             {backdropKolase.map((film) => (
               <div key={film.id} className="h-full w-full overflow-hidden">
@@ -112,41 +112,41 @@ export default async function TentangPage() {
 
         <span
           aria-hidden="true"
-          className="font-heading pointer-events-none absolute right-6 top-16 select-none text-[8rem] font-black uppercase leading-none tracking-tighter text-white/[0.025] sm:text-[13rem] lg:right-12 lg:text-[16rem]"
+          className="font-heading pointer-events-none absolute right-4 top-8 select-none text-[5rem] font-black uppercase leading-none tracking-tighter text-white/[0.025] sm:right-8 sm:top-12 sm:text-[10rem] lg:right-12 lg:top-16 lg:text-[16rem]"
         >
           2026
         </span>
 
-        <div className="relative mx-auto max-w-[1400px] px-6 pb-20 pt-20 sm:px-10 lg:px-12 lg:pb-24 lg:pt-28">
-          <div className="grid grid-cols-1 gap-12 lg:grid-cols-[1.25fr_0.75fr] lg:items-end">
+        <div className="relative mx-auto max-w-[1400px] px-4 pb-12 pt-14 sm:px-8 sm:pb-20 sm:pt-20 lg:px-12 lg:pb-24 lg:pt-28">
+          <div className="grid grid-cols-1 gap-10 sm:gap-12 lg:grid-cols-[1.25fr_0.75fr] lg:items-end">
             <div>
-              <p className="flex items-center gap-2 font-mono text-xs uppercase tracking-[0.2em] text-accent">
+              <p className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.2em] text-accent sm:text-xs">
                 <span className="inline-block size-1.5 bg-primary" />
                 Tentang TixFlix
               </p>
 
-              <h1 className="font-heading mt-4 text-5xl font-black uppercase leading-[0.92] tracking-tight text-foreground sm:text-6xl lg:text-7xl">
+              <h1 className="font-heading mt-4 text-4xl font-black uppercase leading-[0.92] tracking-tight text-foreground sm:text-6xl lg:text-7xl">
                 Tix<span className="text-accent">Flix</span>.
               </h1>
 
-              <p className="mt-6 max-w-2xl text-base leading-relaxed text-zinc-300 sm:text-lg">
+              <p className="mt-5 max-w-2xl text-sm leading-relaxed text-zinc-300 sm:mt-6 sm:text-base lg:text-lg">
                 Aplikasi web pemesanan tiket buat satu rumah bioskop independen.
                 Penonton tinggal cek film yang lagi tayang, pantau jadwal sama
                 sisa kursi studio secara langsung, lalu pesan tiket tanpa perlu
                 antre di loket.
               </p>
 
-              <div className="mt-9 flex flex-wrap items-center gap-4">
+              <div className="mt-7 flex flex-col gap-3 sm:mt-9 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
                 <Link
                   href="/film"
-                  className="inline-flex h-12 items-center justify-center gap-2 bg-primary px-7 text-xs font-bold uppercase tracking-[0.16em] text-primary-foreground transition hover:bg-primary/90"
+                  className="inline-flex h-11 w-full items-center justify-center gap-2 bg-primary px-7 text-xs font-bold uppercase tracking-[0.16em] text-primary-foreground transition hover:bg-primary/90 sm:h-12 sm:w-auto"
                 >
                   Lihat Katalog Film
                   <ArrowRight className="size-4" />
                 </Link>
                 <Link
                   href="/populer"
-                  className="inline-flex h-12 items-center justify-center gap-2 bg-white/[0.06] px-7 text-xs font-bold uppercase tracking-[0.16em] text-foreground backdrop-blur-sm transition hover:bg-white/[0.12] hover:text-accent"
+                  className="inline-flex h-11 w-full items-center justify-center gap-2 bg-white/[0.06] px-7 text-xs font-bold uppercase tracking-[0.16em] text-foreground backdrop-blur-sm transition hover:bg-white/[0.12] hover:text-accent sm:h-12 sm:w-auto"
                 >
                   Film Populer TMDB
                 </Link>
@@ -157,12 +157,12 @@ export default async function TentangPage() {
               {statistik.map((item) => (
                 <div
                   key={item.label}
-                  className="bg-white/[0.03] p-6 backdrop-blur-sm"
+                  className="bg-white/[0.03] p-4 backdrop-blur-sm sm:p-6"
                 >
-                  <p className="font-mono text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+                  <p className="font-mono text-2xl font-bold tracking-tight text-foreground sm:text-3xl lg:text-4xl">
                     {item.nilai}
                   </p>
-                  <p className="mt-1.5 font-mono text-[11px] uppercase tracking-[0.15em] text-muted-foreground">
+                  <p className="mt-1.5 font-mono text-[10px] uppercase tracking-[0.15em] text-muted-foreground sm:text-[11px]">
                     {item.label}
                   </p>
                 </div>
@@ -173,23 +173,23 @@ export default async function TentangPage() {
       </section>
 
       {/* Cara Pesan Tiket */}
-      <section className="mx-auto max-w-[1400px] px-6 py-16 sm:px-10 lg:px-12 lg:py-20">
-        <div className="mb-10 flex flex-col gap-1.5 sm:flex-row sm:items-end sm:justify-between">
+      <section className="mx-auto max-w-[1400px] px-4 py-12 sm:px-8 sm:py-16 lg:px-12 lg:py-20">
+        <div className="mb-8 flex flex-col gap-1.5 sm:mb-10 sm:flex-row sm:items-end sm:justify-between">
           <h2 className="font-heading text-2xl font-black tracking-tight text-foreground sm:text-3xl">
             Cara Pesan Tiket
           </h2>
-          <p className="font-mono text-xs uppercase tracking-[0.15em] text-muted-foreground">
+          <p className="font-mono text-[11px] uppercase tracking-[0.15em] text-muted-foreground sm:text-xs">
             03 LANGKAH SINGKAT
           </p>
         </div>
 
-        <div className="grid grid-cols-1 gap-8 md:grid-cols-3 md:gap-12">
+        <div className="grid grid-cols-1 gap-7 md:grid-cols-3 md:gap-10 lg:gap-12">
           {alur.map((step) => (
             <div key={step.no}>
               <span className="font-mono text-xs font-semibold tracking-[0.2em] text-accent">
                 {step.no}
               </span>
-              <h3 className="font-heading mt-3 text-xl font-bold tracking-tight text-foreground">
+              <h3 className="font-heading mt-3 text-lg font-bold tracking-tight text-foreground sm:text-xl">
                 {step.judul}
               </h3>
               <p className="mt-2.5 text-sm leading-relaxed text-muted-foreground">
@@ -201,25 +201,25 @@ export default async function TentangPage() {
       </section>
 
       {/* Tim Pengembang */}
-      <section className="mx-auto max-w-[1400px] px-6 py-16 sm:px-10 lg:px-12 lg:py-20">
-        <div className="mb-10 flex flex-col gap-1.5 sm:flex-row sm:items-end sm:justify-between">
-          <h2 className="font-heading text-3xl font-black tracking-tight text-foreground sm:text-4xl">
+      <section className="mx-auto max-w-[1400px] px-4 py-12 sm:px-8 sm:py-16 lg:px-12 lg:py-20">
+        <div className="mb-8 flex flex-col gap-1.5 sm:mb-10 sm:flex-row sm:items-end sm:justify-between">
+          <h2 className="font-heading text-2xl font-black tracking-tight text-foreground sm:text-3xl lg:text-4xl">
             Tim Pengembang
           </h2>
-          <p className="font-mono text-xs uppercase tracking-[0.15em] text-muted-foreground">
+          <p className="font-mono text-[11px] uppercase tracking-[0.15em] text-muted-foreground sm:text-xs">
             05 KONTRIBUTOR
           </p>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
           {tim.map((anggota, idx) => (
             <article
               key={anggota.nama}
-              className="group relative flex min-h-[200px] flex-col justify-between overflow-hidden bg-white/[0.025] p-7 transition-colors hover:bg-white/[0.055]"
+              className="group relative flex min-h-[168px] flex-col justify-between overflow-hidden bg-white/[0.025] p-5 transition-colors hover:bg-white/[0.055] sm:min-h-[200px] sm:p-7"
             >
               <span
                 aria-hidden="true"
-                className="font-heading pointer-events-none absolute -bottom-4 right-4 select-none text-8xl font-black leading-none text-white/[0.03] transition-colors group-hover:text-primary/[0.12]"
+                className="font-heading pointer-events-none absolute -bottom-4 right-4 select-none text-7xl font-black leading-none text-white/[0.03] transition-colors group-hover:text-primary/[0.12] sm:text-8xl"
               >
                 {String(idx + 1).padStart(2, "0")}
               </span>
@@ -228,8 +228,8 @@ export default async function TentangPage() {
                 {anggota.divisi}
               </span>
 
-              <div className="relative mt-10">
-                <h3 className="font-heading text-2xl font-bold tracking-tight text-foreground transition-colors group-hover:text-accent">
+              <div className="relative mt-8 sm:mt-10">
+                <h3 className="font-heading text-xl font-bold tracking-tight text-foreground transition-colors group-hover:text-accent sm:text-2xl">
                   {anggota.nama}
                 </h3>
                 <p className="mt-2 max-w-xs text-sm leading-relaxed text-muted-foreground">
@@ -241,15 +241,15 @@ export default async function TentangPage() {
 
           <Link
             href="/film"
-            className="group flex min-h-[200px] flex-col justify-between bg-primary/10 p-7 transition-colors hover:bg-primary/18"
+            className="group flex min-h-[168px] flex-col justify-between bg-primary/10 p-5 transition-colors hover:bg-primary/18 sm:min-h-[200px] sm:p-7"
           >
             <div className="flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.18em] text-accent">
               <span>SCREENING ROOM</span>
               <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
             </div>
 
-            <div className="mt-10">
-              <p className="font-heading text-2xl font-bold tracking-tight text-foreground">
+            <div className="mt-8 sm:mt-10">
+              <p className="font-heading text-xl font-bold tracking-tight text-foreground sm:text-2xl">
                 Lanjut Nonton
               </p>
               <p className="mt-2 text-sm leading-relaxed text-zinc-300/80">
@@ -262,8 +262,8 @@ export default async function TentangPage() {
       </section>
 
       {/* Stack Teknologi & Atribusi TMDB */}
-      <section className="mx-auto max-w-[1400px] px-6 pb-24 pt-16 sm:px-10 lg:px-12">
-        <div className="grid grid-cols-1 gap-12 lg:grid-cols-[1.2fr_0.8fr]">
+      <section className="mx-auto max-w-[1400px] px-4 pb-16 pt-12 sm:px-8 sm:pb-24 sm:pt-16 lg:px-12">
+        <div className="grid grid-cols-1 gap-8 sm:gap-12 lg:grid-cols-[1.2fr_0.8fr]">
           <div>
             <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-accent">
               Arsitektur Proyek
@@ -289,7 +289,7 @@ export default async function TentangPage() {
             </div>
           </div>
 
-          <div className="flex flex-col justify-between bg-white/[0.03] p-8">
+          <div className="flex flex-col justify-between bg-white/[0.03] p-5 sm:p-8">
             <div>
               <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-accent">
                 Sumber Data Eksternal

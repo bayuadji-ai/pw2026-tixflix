@@ -44,11 +44,11 @@ export default function RootLayout({ children }) {
         <CinemaBackdrop />
         <Navbar />
         <div className="mx-auto w-full max-w-6xl flex-1">{children}</div>
-        <footer className="mt-16 bg-card">
+        <footer className="mt-12 bg-card sm:mt-16">
           <div className="h-1 bg-gradient-to-r from-primary via-accent to-transparent" />
-          <div className="mx-auto max-w-6xl px-6 py-12">
-            <div className="grid gap-10 sm:grid-cols-4">
-              <div className="sm:col-span-2">
+          <div className="mx-auto max-w-6xl px-4 py-10 sm:px-8 sm:py-12">
+            <div className="grid grid-cols-2 gap-8 sm:grid-cols-4 sm:gap-10">
+              <div className="col-span-2">
                 <p className="font-heading text-2xl font-extrabold">
                   Tix<span className="text-accent">Flix</span>
                 </p>
@@ -78,7 +78,7 @@ export default function RootLayout({ children }) {
                 </nav>
               ))}
             </div>
-            <div className="mt-10 flex flex-col gap-2 border-t pt-6 text-xs text-muted-foreground sm:flex-row sm:justify-between">
+            <div className="mt-8 flex flex-col gap-2 border-t pt-6 text-xs text-muted-foreground sm:mt-10 sm:flex-row sm:justify-between">
               <p>© 2026 TixFlix. Tugas Besar Praktikum Web 2026/2027.</p>
               <p>Bayu · Rafi · Rian · Kevin · Bagas</p>
             </div>

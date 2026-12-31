@@ -75,7 +75,6 @@ export default async function Home() {
     ambilPopulerTMDB(1),
   ]);
 
-  // Otomatis perkaya semua film DB dengan poster & backdrop asli dari TMDB
   const films = await perkayaDaftarFilmTMDB(filmsDb);
   const populerTMDB = populerRes.results.slice(0, 5);
 
@@ -97,7 +96,6 @@ export default async function Home() {
     };
   });
 
-  // Papan Jadwal: prioritaskan jadwal hari ini, fallback ke jadwal terdekat
   const hariIniKunci = kunciTanggalWIB(sekarang);
   const semuaJadwalMendatang = films.flatMap((film) =>
     film.jadwal
@@ -137,20 +135,18 @@ export default async function Home() {
 
   return (
     <main className="w-full">
-      {/* 1. Hero Sinematik Full-Bleed */}
       <HeroShowcase films={heroFilms} />
 
-      {/* 2. Papan Jadwal Tayang */}
       <section
         id="jadwal-tayang"
         className="relative left-1/2 w-screen -translate-x-1/2 scroll-mt-16"
       >
-        <div className="mx-auto max-w-[1400px] px-6 py-16 sm:px-10 lg:px-12">
-          <div className="flex flex-col gap-2 pb-4 sm:flex-row sm:items-end sm:justify-between">
-            <h2 className="font-heading text-3xl font-black tracking-tight text-foreground sm:text-4xl">
+        <div className="mx-auto max-w-[1400px] px-4 py-12 sm:px-8 sm:py-16 lg:px-12">
+          <div className="flex flex-col gap-2 border-b border-border pb-4 sm:flex-row sm:items-end sm:justify-between">
+            <h2 className="font-heading text-2xl font-black tracking-tight text-foreground sm:text-3xl lg:text-4xl">
               {adaJadwalHariIni ? "Jadwal Hari Ini" : "Jadwal Terdekat"}
             </h2>
-            <p className="font-mono text-xs uppercase tracking-[0.15em] text-muted-foreground">
+            <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground sm:text-xs sm:tracking-[0.15em]">
               {formatTanggalHeader(sekarang)} · {totalStudio} STUDIO AKTIF
             </p>
           </div>
@@ -168,13 +164,13 @@ export default async function Home() {
               {barisJadwal.map(({ film, daftar }) => (
                 <div
                   key={film.id}
-                  className="flex flex-col gap-5 py-6 lg:flex-row lg:items-center lg:justify-between"
+                  className="flex flex-col gap-4 py-5 sm:gap-5 sm:py-6 lg:flex-row lg:items-center lg:justify-between"
                 >
                   <Link
                     href={`/film/${film.id}`}
-                    className="group flex items-center gap-4"
+                    className="group flex min-w-0 items-center gap-3.5 sm:gap-4"
                   >
-                    <div className="relative aspect-[2/3] w-14 shrink-0 overflow-hidden rounded-[2px] border border-border bg-muted">
+                    <div className="relative aspect-[2/3] w-12 shrink-0 overflow-hidden rounded-[2px] border border-border bg-muted sm:w-14">
                       {film.posterUrl && (
                         <img
                           src={film.posterUrl}
@@ -184,18 +180,18 @@ export default async function Home() {
                       )}
                     </div>
 
-                    <div>
-                      <h3 className="font-heading text-xl font-bold tracking-tight text-foreground transition-colors group-hover:text-accent">
+                    <div className="min-w-0">
+                      <h3 className="font-heading truncate text-lg font-bold tracking-tight text-foreground transition-colors group-hover:text-accent sm:text-xl">
                         {film.judul}
                       </h3>
-                      <p className="mt-1 font-mono text-xs uppercase tracking-wider text-muted-foreground">
+                      <p className="mt-1 truncate font-mono text-[11px] uppercase tracking-wider text-muted-foreground sm:text-xs">
                         {film.genres.map((g) => g.nama).join(", ") || "Umum"} ·{" "}
                         {film.durasiMenit} MNT
                       </p>
                     </div>
                   </Link>
 
-                  <div className="flex flex-wrap gap-3">
+                  <div className="grid grid-cols-2 gap-2.5 sm:flex sm:flex-wrap sm:gap-3">
                     {daftar.map((item, idx) => {
                       const kapasitas =
                         item.studio.jumlahBaris * item.studio.kursiPerBaris;
@@ -207,7 +203,7 @@ export default async function Home() {
                         <Link
                           key={item.id}
                           href={`/film/${film.id}`}
-                          className={`group flex min-w-[140px] flex-col border px-4 py-3 transition ${
+                          className={`group flex min-w-0 flex-col border px-3 py-2.5 transition sm:min-w-[140px] sm:px-4 sm:py-3 ${
                             penuh
                               ? "border-border bg-background/40 opacity-50"
                               : highlight
@@ -217,7 +213,7 @@ export default async function Home() {
                         >
                           <div className="flex items-baseline justify-between gap-2">
                             <span
-                              className={`font-mono text-lg font-bold leading-none ${
+                              className={`font-mono text-base font-bold leading-none sm:text-lg ${
                                 highlight
                                   ? "text-accent"
                                   : "text-foreground group-hover:text-accent"
@@ -231,7 +227,7 @@ export default async function Home() {
                               </span>
                             )}
                           </div>
-                          <span className="mt-1.5 font-mono text-[11px] text-muted-foreground">
+                          <span className="mt-1.5 line-clamp-1 font-mono text-[10px] text-muted-foreground sm:text-[11px]">
                             {item.studio.nama} ·{" "}
                             {penuh ? "Penuh" : `Sisa ${sisa}`}
                           </span>
@@ -246,12 +242,10 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* 3. Galeri Poster Sedang Tayang */}
       <NowShowingGallery films={galeriFilms} genres={genres} />
 
-      {/* 4. Pita Film Populer TMDB Full-Bleed */}
       <section className="relative left-1/2 w-screen -translate-x-1/2 border-y border-border bg-card">
-        <div className="mx-auto max-w-[1400px] px-6 py-16 sm:px-10 lg:px-12">
+        <div className="mx-auto max-w-[1400px] px-4 py-12 sm:px-8 sm:py-16 lg:px-12">
           <div className="flex flex-col gap-4 border-b border-border pb-5 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-accent">
@@ -264,7 +258,7 @@ export default async function Home() {
 
             <Link
               href="/populer"
-              className="group inline-flex h-10 items-center justify-center gap-2 border border-border px-5 font-mono text-xs uppercase tracking-widest text-foreground transition hover:border-accent hover:text-accent"
+              className="group inline-flex h-10 w-full items-center justify-center gap-2 border border-border px-5 font-mono text-xs uppercase tracking-widest text-foreground transition hover:border-accent hover:text-accent sm:w-auto"
             >
               Jelajahi Semua
               <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
@@ -272,7 +266,7 @@ export default async function Home() {
           </div>
 
           {populerTMDB.length > 0 ? (
-            <div className="mt-8 grid grid-cols-2 gap-6 sm:grid-cols-3 lg:grid-cols-5">
+            <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-6 lg:grid-cols-5">
               {populerTMDB.map((film) => (
                 <Link
                   key={film.id}

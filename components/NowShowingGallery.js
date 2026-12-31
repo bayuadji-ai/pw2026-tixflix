@@ -23,17 +23,17 @@ export default function NowShowingGallery({ films, genres }) {
       id="sedang-tayang"
       className="relative left-1/2 w-screen -translate-x-1/2 scroll-mt-20"
     >
-      <div className="mx-auto max-w-[1400px] px-6 py-16 sm:px-10 lg:px-12">
-        <div className="flex flex-col gap-5 border-b border-border pb-4 lg:flex-row lg:items-end lg:justify-between">
-          <h2 className="font-heading text-3xl font-black tracking-tight text-foreground sm:text-4xl">
+      <div className="mx-auto max-w-[1400px] px-4 py-12 sm:px-8 sm:py-16 lg:px-12">
+        <div className="flex flex-col gap-4 border-b border-border pb-4 sm:gap-5 lg:flex-row lg:items-end lg:justify-between">
+          <h2 className="font-heading text-2xl font-black tracking-tight text-foreground sm:text-3xl lg:text-4xl">
             Sedang Tayang
           </h2>
 
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+          <div className="flex items-center gap-x-5 overflow-x-auto whitespace-nowrap pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:flex-wrap lg:gap-x-6 lg:gap-y-2 lg:overflow-visible">
             <button
               type="button"
               onClick={() => setGenreAktif("")}
-              className={`cursor-pointer border-b-2 pb-1 text-xs font-semibold uppercase tracking-wider transition ${
+              className={`shrink-0 cursor-pointer border-b-2 pb-1 text-xs font-semibold uppercase tracking-wider transition ${
                 genreAktif === ""
                   ? "border-primary text-foreground"
                   : "border-transparent text-muted-foreground hover:text-foreground"
@@ -50,7 +50,7 @@ export default function NowShowingGallery({ films, genres }) {
                   key={genre.id}
                   type="button"
                   onClick={() => setGenreAktif(genre.nama)}
-                  className={`cursor-pointer border-b-2 pb-1 text-xs font-semibold uppercase tracking-wider transition ${
+                  className={`shrink-0 cursor-pointer border-b-2 pb-1 text-xs font-semibold uppercase tracking-wider transition ${
                     aktif
                       ? "border-primary text-foreground"
                       : "border-transparent text-muted-foreground hover:text-foreground"
@@ -68,7 +68,7 @@ export default function NowShowingGallery({ films, genres }) {
                 ? `/film?genre=${encodeURIComponent(genreAktif)}`
                 : "/film"
             }
-            className="group inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider text-accent transition hover:text-foreground"
+            className="group inline-flex w-fit shrink-0 items-center gap-1.5 font-mono text-xs uppercase tracking-wider text-accent transition hover:text-foreground"
           >
             Lihat Semua Film
             <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
@@ -76,7 +76,7 @@ export default function NowShowingGallery({ films, genres }) {
         </div>
 
         {filmTampil.length === 0 ? (
-          <div className="mt-8 border border-dashed border-border p-12 text-center">
+          <div className="mt-8 border border-dashed border-border p-8 text-center sm:p-12">
             <p className="text-sm font-medium text-foreground">
               Belum ada film pada genre {genreAktif || "ini"}.
             </p>
@@ -89,7 +89,7 @@ export default function NowShowingGallery({ films, genres }) {
             </button>
           </div>
         ) : (
-          <div className="mt-10 grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3 lg:grid-cols-4">
+          <div className="mt-8 grid grid-cols-2 gap-x-4 gap-y-8 sm:mt-10 sm:grid-cols-3 sm:gap-x-6 sm:gap-y-10 lg:grid-cols-4">
             {filmTampil.map((film, i) => (
               <MovieCard key={film.id} film={film} index={i + 1} />
             ))}

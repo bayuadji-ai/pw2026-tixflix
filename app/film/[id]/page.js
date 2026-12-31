@@ -88,7 +88,6 @@ export default async function DetailFilmPage({ params }) {
   const sekarang = new Date();
   const jadwalAktif = film.jadwal.filter((j) => new Date(j.mulai) >= sekarang);
 
-  // Kelompokkan jadwal berdasarkan tanggal (WIB)
   const grupTanggal = new Map();
   for (const j of jadwalAktif) {
     const key = kunciTanggal(j.mulai);
@@ -103,7 +102,7 @@ export default async function DetailFilmPage({ params }) {
   const daftarHari = Array.from(grupTanggal.values());
 
   return (
-    <main className="relative left-1/2 w-screen -translate-x-1/2 bg-background">
+    <main className="relative left-1/2 w-screen -translate-x-1/2">
       {/* Banner Backdrop Editorial */}
       <section className="relative overflow-hidden border-b border-border bg-background">
         {(film.backdropUrl || film.posterUrl) && (
@@ -123,17 +122,17 @@ export default async function DetailFilmPage({ params }) {
           </div>
         )}
 
-        <div className="relative mx-auto max-w-[1400px] px-6 pb-14 pt-10 sm:px-10 lg:px-12 lg:pb-16">
+        <div className="relative mx-auto max-w-[1400px] px-4 pb-10 pt-8 sm:px-8 sm:pb-14 sm:pt-10 lg:px-12 lg:pb-16">
           <Link
             href="/film"
-            className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.16em] text-muted-foreground transition hover:text-foreground"
+            className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.16em] text-muted-foreground transition hover:text-foreground sm:text-xs"
           >
             <ArrowLeft className="size-3.5" />
             Kembali ke Katalog
           </Link>
 
-          <div className="mt-8 grid grid-cols-1 gap-8 md:grid-cols-[240px_1fr] lg:grid-cols-[280px_1fr] lg:gap-12">
-            <div className="aspect-[2/3] w-full max-w-[280px] overflow-hidden rounded-[4px] border border-white/15 bg-muted shadow-2xl shadow-black/70">
+          <div className="mt-6 grid grid-cols-1 gap-6 sm:mt-8 sm:gap-8 md:grid-cols-[220px_1fr] lg:grid-cols-[280px_1fr] lg:gap-12">
+            <div className="mx-auto aspect-[2/3] w-full max-w-[200px] overflow-hidden rounded-[4px] border border-white/15 bg-muted shadow-2xl shadow-black/70 sm:max-w-[240px] md:mx-0 md:max-w-none">
               {film.posterUrl ? (
                 <img
                   src={film.posterUrl}
@@ -147,17 +146,17 @@ export default async function DetailFilmPage({ params }) {
               )}
             </div>
 
-            <div className="flex flex-col justify-end">
-              <p className="flex items-center gap-2 font-mono text-xs uppercase tracking-[0.2em] text-accent">
+            <div className="flex flex-col justify-end text-center md:text-left">
+              <p className="flex items-center justify-center gap-2 font-mono text-[11px] uppercase tracking-[0.2em] text-accent sm:text-xs md:justify-start">
                 <span className="inline-block size-1.5 bg-primary" />
                 Sedang Tayang
               </p>
 
-              <h1 className="font-heading mt-3 text-4xl font-black uppercase leading-[0.95] tracking-tight text-foreground sm:text-5xl lg:text-6xl">
+              <h1 className="font-heading mt-3 break-words text-3xl font-black uppercase leading-[0.95] tracking-tight text-foreground sm:text-4xl md:text-5xl lg:text-6xl">
                 {film.judul}
               </h1>
 
-              <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1.5 font-mono text-xs uppercase tracking-widest text-zinc-300">
+              <div className="mt-4 flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1.5 font-mono text-[11px] uppercase tracking-widest text-zinc-300 sm:mt-5 sm:gap-x-3 sm:text-xs md:justify-start">
                 <span>{film.durasiMenit} MNT</span>
                 {film.tahunRilis && (
                   <>
@@ -176,7 +175,7 @@ export default async function DetailFilmPage({ params }) {
               </div>
 
               {film.genres.length > 0 && (
-                <div className="mt-4 flex flex-wrap gap-2">
+                <div className="mt-4 flex flex-wrap justify-center gap-2 md:justify-start">
                   {film.genres.map((g) => (
                     <Link
                       key={g.id}
@@ -189,7 +188,7 @@ export default async function DetailFilmPage({ params }) {
                 </div>
               )}
 
-              <p className="mt-6 max-w-2xl text-sm leading-relaxed text-zinc-200/90 sm:text-base">
+              <p className="mx-auto mt-5 max-w-2xl text-sm leading-relaxed text-zinc-200/90 sm:mt-6 sm:text-base md:mx-0">
                 {film.sinopsis}
               </p>
             </div>
@@ -198,18 +197,18 @@ export default async function DetailFilmPage({ params }) {
       </section>
 
       {/* Papan Jadwal Tayang per Tanggal */}
-      <section className="mx-auto max-w-[1400px] px-6 py-14 sm:px-10 lg:px-12">
+      <section className="mx-auto max-w-[1400px] px-4 py-10 sm:px-8 sm:py-14 lg:px-12">
         <div className="flex flex-col gap-2 border-b border-border pb-4 sm:flex-row sm:items-end sm:justify-between">
-          <h2 className="font-heading text-3xl font-black tracking-tight text-foreground">
+          <h2 className="font-heading text-2xl font-black tracking-tight text-foreground sm:text-3xl">
             Jadwal Tayang
           </h2>
-          <p className="font-mono text-xs uppercase tracking-[0.15em] text-muted-foreground">
+          <p className="font-mono text-[11px] uppercase tracking-[0.15em] text-muted-foreground sm:text-xs">
             PILIH JAM UNTUK MEMILIH KURSI
           </p>
         </div>
 
         {daftarHari.length === 0 ? (
-          <div className="mt-8 border border-dashed border-border p-12 text-center">
+          <div className="mt-8 border border-dashed border-border p-8 text-center sm:p-12">
             <p className="font-heading text-base font-bold text-foreground">
               Belum ada jadwal tayang tersedia untuk film ini.
             </p>
@@ -220,35 +219,33 @@ export default async function DetailFilmPage({ params }) {
         ) : (
           <div className="divide-y divide-border">
             {daftarHari.map((hari) => (
-              <div key={hari.label} className="py-8">
-                <h3 className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-accent">
+              <div key={hari.label} className="py-6 sm:py-8">
+                <h3 className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-accent sm:text-xs">
                   {hari.label}
                 </h3>
 
-                <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                <div className="mt-4 grid grid-cols-2 gap-2.5 sm:gap-3 md:grid-cols-3 lg:grid-cols-4">
                   {hari.items.map((j) => {
                     const kapasitas =
                       j.studio.jumlahBaris * j.studio.kursiPerBaris;
                     const sisa = Math.max(0, kapasitas - j._count.tiket);
                     const penuh = sisa === 0;
-
-                    // Sesuaikan rute booking ini kalau rute pilih kursi Bagas berbeda
                     const bookingHref = `/pesan/${j.id}`;
 
                     return penuh ? (
                       <div
                         key={j.id}
-                        className="flex flex-col justify-between border border-border bg-background/50 p-4 opacity-50"
+                        className="flex flex-col justify-between border border-border bg-background/50 p-3 opacity-50 sm:p-4"
                       >
-                        <div className="flex items-baseline justify-between">
-                          <span className="font-mono text-2xl font-bold text-muted-foreground">
+                        <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1">
+                          <span className="font-mono text-lg font-bold text-muted-foreground sm:text-2xl">
                             {formatJam(j.mulai)}
                           </span>
-                          <span className="font-mono text-[11px] uppercase text-muted-foreground">
+                          <span className="font-mono text-[10px] uppercase text-muted-foreground sm:text-[11px]">
                             PENUH
                           </span>
                         </div>
-                        <div className="mt-3 flex items-center justify-between border-t border-border pt-2.5 font-mono text-xs text-muted-foreground">
+                        <div className="mt-2.5 flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 border-t border-border pt-2 font-mono text-[11px] text-muted-foreground sm:mt-3 sm:pt-2.5 sm:text-xs">
                           <span>{j.studio.nama}</span>
                           <span>{formatRupiah(j.harga)}</span>
                         </div>
@@ -257,17 +254,18 @@ export default async function DetailFilmPage({ params }) {
                       <Link
                         key={j.id}
                         href={bookingHref}
-                        className="group flex flex-col justify-between border border-border bg-card p-4 transition hover:border-primary hover:bg-primary/5"
+                        className="group flex flex-col justify-between border border-border bg-card p-3 transition hover:border-primary hover:bg-primary/5 sm:p-4"
                       >
-                        <div className="flex items-baseline justify-between">
-                          <span className="font-mono text-2xl font-bold text-foreground transition-colors group-hover:text-accent">
+                        <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1">
+                          <span className="font-mono text-lg font-bold text-foreground transition-colors group-hover:text-accent sm:text-2xl">
                             {formatJam(j.mulai)}
                           </span>
-                          <span className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
-                            WIB · Sisa {sisa}
+                          <span className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground sm:text-[11px]">
+                            <span className="hidden sm:inline">WIB · </span>
+                            Sisa {sisa}
                           </span>
                         </div>
-                        <div className="mt-3 flex items-center justify-between border-t border-border pt-2.5 font-mono text-xs">
+                        <div className="mt-2.5 flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 border-t border-border pt-2 font-mono text-[11px] sm:mt-3 sm:pt-2.5 sm:text-xs">
                           <span className="text-muted-foreground">
                             {j.studio.nama}
                           </span>
