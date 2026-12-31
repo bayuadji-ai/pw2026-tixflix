@@ -9,7 +9,7 @@ export const metadata = {
 export default async function DashboardPage() {
   const session = await requireAdmin();
 
-  const [jumlahFilm, jadwalMendatang, tiketTerjual, genres, studios] =
+  const [jumlahFilm, jadwalMendatang, tiketTerjual, genres] =
     await Promise.all([
       prisma.film.count(),
       prisma.jadwal.count({ where: { mulai: { gte: new Date() } } }),
@@ -18,7 +18,6 @@ export default async function DashboardPage() {
         include: { _count: { select: { films: true } } },
         orderBy: { nama: "asc" },
       }),
-      prisma.studio.count(),
     ]);
 
   return (
@@ -28,7 +27,7 @@ export default async function DashboardPage() {
           <h1 className="text-2xl font-bold tracking-tight">Ringkasan Admin</h1>
           <p className="text-sm text-muted-foreground">
             Halo admin, {session?.name || "Admin"}. Ringkasan operasional
-            TixFlix saat ini.
+            TixFlix.
           </p>
         </div>
 
@@ -53,19 +52,15 @@ export default async function DashboardPage() {
           <p className="text-xs uppercase tracking-wider text-muted-foreground">
             Jumlah Film
           </p>
-          <p className="mt-2 text-3xl font-bold">{jumlahFilm}</p>
-          <p className="mt-1 text-xs text-muted-foreground">
-            {studios} studio terdaftar
-          </p>
+          <p className="mt-2 text-3xl font-bold tabular-nums">{jumlahFilm}</p>
         </div>
 
         <div className="rounded-lg border border-white/10 bg-card p-5">
           <p className="text-xs uppercase tracking-wider text-muted-foreground">
             Jadwal Mendatang
           </p>
-          <p className="mt-2 text-3xl font-bold">{jadwalMendatang}</p>
-          <p className="mt-1 text-xs text-muted-foreground">
-            Tersinkron dengan WIB
+          <p className="mt-2 text-3xl font-bold tabular-nums">
+            {jadwalMendatang}
           </p>
         </div>
 
@@ -73,14 +68,11 @@ export default async function DashboardPage() {
           <p className="text-xs uppercase tracking-wider text-muted-foreground">
             Tiket Terjual
           </p>
-          <p className="mt-2 text-3xl font-bold">{tiketTerjual}</p>
-          <p className="mt-1 text-xs text-muted-foreground">
-            Mengunci jadwal terkait
-          </p>
+          <p className="mt-2 text-3xl font-bold tabular-nums">{tiketTerjual}</p>
         </div>
       </section>
 
-      <section className="rounded-lg border border-white/10 bg-card p-5 space-y-4">
+      <section className="space-y-4 rounded-lg border border-white/10 bg-card p-5">
         <div className="flex items-center justify-between">
           <h2 className="text-base font-semibold">Film per Genre</h2>
           <span className="text-xs text-muted-foreground">
