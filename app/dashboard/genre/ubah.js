@@ -9,7 +9,7 @@ export default function FormUbah({ genre }) {
   const [pesan, action, pending] = useActionState(ubahGenre, "");
   return (
     <details>
-      <summary className="cursor-pointer underline">Ubah</summary>
+      <summary className="cursor-pointer py-1.5 underline">Ubah</summary>
       <form action={action} className="mt-2 flex flex-wrap items-center gap-2">
         <input type="hidden" name="id" value={genre.id} />
         <Input
