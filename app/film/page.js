@@ -1,229 +1,184 @@
 import Link from "next/link";
-import { Clapperboard, Film, RotateCcw, Search } from "lucide-react";
+import { Search, X } from "lucide-react";
 import { prisma } from "@/lib/prisma";
+import { perkayaDaftarFilmTMDB } from "@/lib/tmdb";
 import MovieCard from "@/components/MovieCard";
 
 export const dynamic = "force-dynamic";
 
 export const metadata = {
   title: "Katalog Film | TixFlix",
-  description: "Jelajahi daftar film yang sedang tayang di TixFlix.",
+  description: "Daftar lengkap film yang sedang tayang di bioskop TixFlix.",
 };
 
-function buatUrlFilter(qBaru, genreBaru) {
-  const sp = new URLSearchParams();
-  if (qBaru) sp.set("q", qBaru);
-  if (genreBaru) sp.set("genre", genreBaru);
-  const qs = sp.toString();
-  return qs ? `/film?${qs}` : "/film";
-}
-
-export default async function KatalogFilmPage({ searchParams }) {
+export default async function FilmPage({ searchParams }) {
   const params = await searchParams;
   const q = typeof params?.q === "string" ? params.q.trim() : "";
   const genreAktif =
     typeof params?.genre === "string" ? params.genre.trim() : "";
 
-  const where = {};
-
-  if (q) {
-    where.judul = {
-      contains: q,
-      mode: "insensitive",
-    };
-  }
-
-  if (genreAktif) {
-    where.genres = {
-      some: {
-        nama: {
-          equals: genreAktif,
-          mode: "insensitive",
+  const where = genreAktif
+    ? {
+        genres: {
+          some: {
+            nama: {
+              equals: genreAktif,
+              mode: "insensitive",
+            },
+          },
         },
-      },
-    };
-  }
+      }
+    : {};
 
-  const [genres, films] = await Promise.all([
-    prisma.genre.findMany({
-      orderBy: {
-        nama: "asc",
-      },
-    }),
+  const [filmsDb, genres] = await Promise.all([
     prisma.film.findMany({
       where,
       include: {
-        genres: true,
+        genres: { orderBy: { nama: "asc" } },
       },
-      orderBy: {
-        id: "desc",
-      },
+      orderBy: { id: "desc" },
+    }),
+    prisma.genre.findMany({
+      orderBy: { nama: "asc" },
     }),
   ]);
 
-  const adaFilter = Boolean(q || genreAktif);
+  const filmsDiperkaya = await perkayaDaftarFilmTMDB(filmsDb);
+  const films = q
+    ? filmsDiperkaya.filter((f) =>
+        f.judul.toLowerCase().includes(q.toLowerCase()),
+      )
+    : filmsDiperkaya;
+
+  const buatUrlGenre = (namaGenre) => {
+    const sp = new URLSearchParams();
+    if (q) sp.set("q", q);
+    if (namaGenre) sp.set("genre", namaGenre);
+    const qs = sp.toString();
+    return qs ? `/film?${qs}` : "/film";
+  };
+
+  const hrefHapusCari = genreAktif
+    ? `/film?genre=${encodeURIComponent(genreAktif)}`
+    : "/film";
 
   return (
-    <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
-      <div className="mb-8">
-        <span className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3.5 py-1 text-xs font-semibold uppercase tracking-widest text-accent">
-          <Clapperboard className="size-3.5" />
-          Daftar Film
-        </span>
-        <h1 className="font-heading mt-4 text-3xl font-black tracking-tight text-foreground sm:text-4xl">
-          Katalog Film<span className="text-accent">.</span>
-        </h1>
-        <p className="mt-2 text-sm text-muted-foreground sm:text-base">
-          Temukan film pilihan dan cek jadwal tayang yang tersedia di TixFlix.
-        </p>
-      </div>
-
-      <section className="relative mb-8 overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-card via-card/90 to-background p-5 sm:p-6">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-primary/15 blur-3xl"
-        />
-
-        <div className="relative flex flex-col gap-5">
-          <form
-            key={`${q}-${genreAktif}`}
-            action="/film"
-            method="GET"
-            className="flex flex-col gap-3 sm:flex-row"
-          >
-            {genreAktif && (
-              <input type="hidden" name="genre" value={genreAktif} />
-            )}
-
-            <div className="relative flex-1">
-              <Search className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-              <input
-                type="text"
-                name="q"
-                defaultValue={q}
-                placeholder="Cari judul film..."
-                aria-label="Cari judul film"
-                className="h-11 w-full rounded-full border border-white/15 bg-background/80 pl-11 pr-4 text-sm text-foreground placeholder:text-muted-foreground transition focus:border-primary/60 focus:outline-none focus:ring-2 focus:ring-primary/20"
-              />
+    <main className="relative left-1/2 w-screen -translate-x-1/2">
+      <section className="border-b border-border">
+        <div className="mx-auto max-w-[1400px] px-6 pb-10 pt-12 sm:px-10 lg:px-12 lg:pt-14">
+          <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+            <div>
+              <p className="flex items-center gap-2 font-mono text-xs uppercase tracking-[0.2em] text-accent">
+                <span className="inline-block size-1.5 bg-primary" />
+                Katalog Bioskop
+              </p>
+              <h1 className="font-heading mt-3 text-4xl font-black uppercase tracking-tight text-foreground sm:text-6xl">
+                Semua Film
+              </h1>
+              <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted-foreground">
+                Telusuri seluruh koleksi yang tayang di studio kami, saring
+                berdasarkan genre, lalu pilih jam tayang dan kursimu.
+              </p>
             </div>
 
-            <div className="flex gap-2">
+            <form
+              action="/film"
+              method="GET"
+              className="flex w-full max-w-md items-stretch border border-border bg-card focus-within:border-accent"
+            >
+              {genreAktif && (
+                <input type="hidden" name="genre" value={genreAktif} />
+              )}
+              <div className="relative flex flex-1 items-center">
+                <Search className="pointer-events-none ml-4 size-4 shrink-0 text-muted-foreground" />
+                <input
+                  type="text"
+                  name="q"
+                  defaultValue={q}
+                  placeholder="Cari judul film..."
+                  className="h-11 w-full bg-transparent px-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none"
+                />
+                {q && (
+                  <Link
+                    href={hrefHapusCari}
+                    aria-label="Hapus pencarian"
+                    className="mr-2 p-1 text-muted-foreground hover:text-foreground"
+                  >
+                    <X className="size-4" />
+                  </Link>
+                )}
+              </div>
               <button
                 type="submit"
-                className="inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground shadow-lg shadow-primary/25 transition hover:bg-primary/90"
+                className="cursor-pointer bg-primary px-5 font-mono text-xs font-bold uppercase tracking-widest text-primary-foreground transition hover:bg-primary/90"
               >
-                <Search className="size-4" />
                 Cari
               </button>
+            </form>
+          </div>
 
-              {adaFilter && (
-                <Link
-                  href="/film"
-                  className="inline-flex h-11 items-center justify-center gap-2 rounded-full border border-white/15 bg-white/5 px-5 text-sm font-semibold text-foreground transition hover:bg-white/10"
-                >
-                  <RotateCcw className="size-3.5" />
-                  Reset
-                </Link>
-              )}
-            </div>
-          </form>
-
-          {genres.length > 0 && (
-            <div className="flex flex-wrap items-center gap-2 border-t border-white/10 pt-4">
-              <span className="mr-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                Genre
-              </span>
-
+          <div className="mt-10 flex flex-col gap-4 border-t border-border pt-5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
               <Link
-                href={buatUrlFilter(q, "")}
-                className={`rounded-full border px-4 py-1.5 text-xs font-semibold transition ${
-                  !genreAktif
-                    ? "border-primary bg-primary text-primary-foreground shadow-md shadow-primary/25"
-                    : "border-white/10 bg-background/60 text-muted-foreground hover:border-primary/50 hover:bg-primary/10 hover:text-accent"
+                href={buatUrlGenre("")}
+                className={`border-b-2 pb-1 text-xs font-semibold uppercase tracking-wider transition ${
+                  genreAktif === ""
+                    ? "border-primary text-foreground"
+                    : "border-transparent text-muted-foreground hover:text-foreground"
                 }`}
               >
                 Semua
               </Link>
 
-              {genres.map((genre) => {
-                const aktif =
-                  genre.nama.toLowerCase() === genreAktif.toLowerCase();
-
+              {genres.map((g) => {
+                const aktif = g.nama.toLowerCase() === genreAktif.toLowerCase();
                 return (
                   <Link
-                    key={genre.id}
-                    href={buatUrlFilter(q, genre.nama)}
-                    className={`rounded-full border px-4 py-1.5 text-xs font-semibold transition ${
+                    key={g.id}
+                    href={buatUrlGenre(g.nama)}
+                    className={`border-b-2 pb-1 text-xs font-semibold uppercase tracking-wider transition ${
                       aktif
-                        ? "border-primary bg-primary text-primary-foreground shadow-md shadow-primary/25"
-                        : "border-white/10 bg-background/60 text-muted-foreground hover:border-primary/50 hover:bg-primary/10 hover:text-accent"
+                        ? "border-primary text-foreground"
+                        : "border-transparent text-muted-foreground hover:text-foreground"
                     }`}
                   >
-                    {genre.nama}
+                    {g.nama}
                   </Link>
                 );
               })}
             </div>
-          )}
+
+            <p className="font-mono text-xs uppercase tracking-widest text-muted-foreground">
+              {String(films.length).padStart(2, "0")} FILM DITEMUKAN
+            </p>
+          </div>
         </div>
       </section>
 
-      {adaFilter && (
-        <p className="mb-5 text-sm text-muted-foreground">
-          Menampilkan{" "}
-          <span className="font-semibold text-foreground">{films.length}</span>{" "}
-          film
-          {q && (
-            <>
-              {" "}
-              untuk pencarian{" "}
-              <span className="font-semibold text-foreground">
-                &ldquo;{q}&rdquo;
-              </span>
-            </>
-          )}
-          {genreAktif && (
-            <>
-              {" "}
-              di genre{" "}
-              <span className="font-semibold text-accent">{genreAktif}</span>
-            </>
-          )}
-          .
-        </p>
-      )}
-
-      {films.length === 0 ? (
-        <div className="rounded-3xl border border-dashed border-white/15 bg-card/50 p-12 text-center">
-          <span className="mx-auto flex size-12 items-center justify-center rounded-2xl bg-primary/15 text-accent">
-            <Film className="size-6" />
-          </span>
-          <p className="mt-4 text-base font-semibold text-foreground">
-            {adaFilter
-              ? "Film yang kamu cari tidak ditemukan."
-              : "Belum ada film yang tersedia saat ini."}
-          </p>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {adaFilter
-              ? "Coba ubah kata kunci pencarian atau pilih genre lain."
-              : "Silakan cek kembali beberapa saat lagi."}
-          </p>
-          {adaFilter && (
+      <section className="mx-auto max-w-[1400px] px-6 py-12 sm:px-10 lg:px-12 lg:py-14">
+        {films.length === 0 ? (
+          <div className="border border-dashed border-border p-14 text-center">
+            <p className="font-heading text-lg font-bold text-foreground">
+              Tidak ada film yang cocok.
+            </p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Coba ubah kata kunci atau pilih genre lain.
+            </p>
             <Link
               href="/film"
-              className="mt-6 inline-flex h-10 items-center justify-center rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground shadow-lg shadow-primary/25 transition hover:bg-primary/90"
+              className="mt-5 inline-flex h-10 items-center border border-border px-5 font-mono text-xs uppercase tracking-widest text-foreground transition hover:border-accent hover:text-accent"
             >
-              Lihat Semua Film
+              Reset Filter
             </Link>
-          )}
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-          {films.map((film) => (
-            <MovieCard key={film.id} film={film} />
-          ))}
-        </div>
-      )}
+          </div>
+        ) : (
+          <div className="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3 lg:grid-cols-4">
+            {films.map((film, i) => (
+              <MovieCard key={film.id} film={film} index={i + 1} />
+            ))}
+          </div>
+        )}
+      </section>
     </main>
   );
 }
