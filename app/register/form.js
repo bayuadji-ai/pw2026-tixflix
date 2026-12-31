@@ -1,8 +1,12 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 export default function RegisterForm() {
   const router = useRouter();
@@ -10,7 +14,7 @@ export default function RegisterForm() {
   const [loading, setLoading] = useState(false);
 
   async function daftar(e) {
-    e.preventDefault(); // biar halaman nggak reload
+    e.preventDefault();
     setPesan("");
     setLoading(true);
 
@@ -31,48 +35,65 @@ export default function RegisterForm() {
   }
 
   return (
-    <form
-      onSubmit={daftar}
-      className="mx-auto mt-16 flex w-full max-w-sm flex-col gap-3 p-4"
-    >
-      <h1 className="text-2xl font-bold">Daftar</h1>
-      <label htmlFor="name">Nama</label>
-      <input
-        id="name"
-        name="name"
-        required
-        minLength={3}
-        maxLength={50}
-        className="rounded border p-2"
-      />
-      <label htmlFor="email">Email</label>
-      <input
-        id="email"
-        name="email"
-        type="email"
-        required
-        className="rounded border p-2"
-      />
-      <label htmlFor="password">Password</label>
-      <input
-        id="password"
-        name="password"
-        type="password"
-        required
-        minLength={8}
-        className="rounded border p-2"
-      />
-      {pesan && (
-        <p role="alert" className="text-red-600">
-          {pesan}
-        </p>
-      )}
-      <button
-        disabled={loading}
-        className="rounded bg-foreground p-2 text-background disabled:opacity-50"
+    <div className="mx-auto mt-16 w-full max-w-sm px-4">
+      <form
+        onSubmit={daftar}
+        className="flex flex-col gap-4 rounded-xl border bg-card p-8 shadow-lg"
       >
-        {loading ? "Memproses..." : "Daftar"}
-      </button>
-    </form>
+        <div className="text-center">
+          <h1 className="font-heading text-2xl font-extrabold">Buat akun</h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Gratis, cuma sebentar
+          </p>
+        </div>
+        <div className="flex flex-col gap-2">
+          <Label htmlFor="name">Nama</Label>
+          <Input
+            id="name"
+            name="name"
+            autoComplete="name"
+            required
+            minLength={3}
+            maxLength={50}
+          />
+        </div>
+        <div className="flex flex-col gap-2">
+          <Label htmlFor="email">Email</Label>
+          <Input
+            id="email"
+            name="email"
+            type="email"
+            autoComplete="email"
+            required
+          />
+        </div>
+        <div className="flex flex-col gap-2">
+          <Label htmlFor="password">Password</Label>
+          <Input
+            id="password"
+            name="password"
+            type="password"
+            autoComplete="new-password"
+            required
+            minLength={8}
+          />
+          <p className="text-xs text-muted-foreground">Minimal 8 karakter</p>
+        </div>
+        {pesan && (
+          <p role="alert" className="text-sm text-destructive">
+            {pesan}
+          </p>
+        )}
+        <Button type="submit" disabled={loading}>
+          {loading ? "Memproses..." : "Daftar"}
+        </Button>
+        <p className="text-center text-sm text-muted-foreground">
+          Sudah punya akun?{" "}
+          <Link href="/login" className="text-accent hover:underline">
+            Masuk
+          </Link>
+        </p>
+      </form>
+    </div>
   );
 }
