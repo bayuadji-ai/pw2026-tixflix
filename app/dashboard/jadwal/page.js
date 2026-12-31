@@ -32,73 +32,143 @@ export default async function JadwalPage() {
     prisma.studio.findMany({ orderBy: { nama: "asc" } }),
   ]);
 
+  const totalTiket = jadwals.reduce((acc, j) => acc + j._count.tiket, 0);
+  const jadwalTerkunci = jadwals.filter((j) => j._count.tiket > 0).length;
+
   return (
-    <main className="p-6 space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold">Kelola Jadwal</h1>
-        <p className="text-sm text-muted-foreground">
-          Input waktu dalam WIB. Sistem otomatis mengecek anti-bentrok dan
-          proteksi tiket.
-        </p>
+    <main className="space-y-6 p-6">
+      <div className="space-y-4 border-b border-white/10 pb-5">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight">Kelola Jadwal</h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Atur jadwal tayang film, studio, dan harga tiket.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <div className="rounded-lg border border-white/10 bg-card px-4 py-3">
+            <p className="text-[11px] uppercase tracking-wider text-muted-foreground">
+              Total Jadwal
+            </p>
+            <p className="mt-1 text-xl font-bold tabular-nums">{jadwals.length}</p>
+          </div>
+
+          <div className="rounded-lg border border-white/10 bg-card px-4 py-3">
+            <p className="text-[11px] uppercase tracking-wider text-muted-foreground">
+              Jadwal Terkunci
+            </p>
+            <p className="mt-1 text-xl font-bold tabular-nums">{jadwalTerkunci}</p>
+          </div>
+
+          <div className="rounded-lg border border-white/10 bg-card px-4 py-3">
+            <p className="text-[11px] uppercase tracking-wider text-muted-foreground">
+              Tiket Terjual
+            </p>
+            <p className="mt-1 text-xl font-bold tabular-nums">{totalTiket}</p>
+          </div>
+        </div>
       </div>
 
-      <section className="rounded-lg border bg-card p-4">
-        <h2 className="mb-3 text-base font-semibold">Tambah Jadwal</h2>
-        <JadwalForm films={films} studios={studios} onSubmit={createJadwal} />
+      <section className="rounded-lg border border-white/10 bg-card p-5">
+        <div className="mb-4">
+          <h2 className="text-base font-semibold">Tambah Jadwal</h2>
+        </div>
+        <div className="[&_input]:min-w-0 [&_select]:min-w-0">
+          <JadwalForm films={films} studios={studios} onSubmit={createJadwal} />
+        </div>
       </section>
 
-      <section className="overflow-x-auto rounded-lg border bg-card">
-        <table className="w-full text-left text-sm">
-          <thead className="border-b text-muted-foreground">
-            <tr>
-              <th className="p-3">Film</th>
-              <th className="p-3">Studio</th>
-              <th className="p-3">Mulai (WIB)</th>
-              <th className="p-3">Harga</th>
-              <th className="p-3">Tiket</th>
-              <th className="p-3">Aksi</th>
-            </tr>
-          </thead>
-          <tbody>
-            {jadwals.map((j) => (
-              <tr key={j.id} className="border-b last:border-0">
-                <td className="p-3 font-medium">{j.film.judul}</td>
-                <td className="p-3">{j.studio.nama}</td>
-                <td className="p-3">{formatWib(j.mulai)} WIB</td>
-                <td className="p-3">Rp{j.harga.toLocaleString("id-ID")}</td>
-                <td className="p-3">{j._count.tiket}</td>
-                <td className="p-3">
-                  {j._count.tiket > 0 ? (
-                    <span className="text-xs text-muted-foreground">
-                      Terkunci
-                    </span>
-                  ) : (
-                    <div className="flex items-center gap-3">
-                      <UbahJadwalModal
-                        jadwal={j}
-                        films={films}
-                        studios={studios}
-                      />
-                      <form
-                        action={async () => {
-                          "use server";
-                          await deleteJadwal(j.id);
-                        }}
-                      >
-                        <button
-                          type="submit"
-                          className="text-xs text-red-400 hover:underline"
-                        >
-                          Hapus
-                        </button>
-                      </form>
-                    </div>
-                  )}
-                </td>
+      <section className="overflow-hidden rounded-lg border border-white/10 bg-card">
+        <div className="flex items-center justify-between border-b border-white/10 px-5 py-3.5">
+          <h2 className="text-sm font-semibold tracking-wide">Daftar Jadwal Tayang</h2>
+          <span className="text-xs text-muted-foreground">Urut berdasarkan jam mulai</span>
+        </div>
+
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-sm">
+            <thead className="border-b border-white/10 bg-white/[0.02] text-[11px] uppercase tracking-wider text-muted-foreground">
+              <tr>
+                <th className="px-5 py-3.5">Film</th>
+                <th className="px-4 py-3.5">Studio</th>
+                <th className="px-4 py-3.5">Mulai (WIB)</th>
+                <th className="px-4 py-3.5">Harga</th>
+                <th className="px-4 py-3.5 text-center">Tiket</th>
+                <th className="px-5 py-3.5 text-right">Aksi</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody className="divide-y divide-white/[0.07]">
+              {jadwals.length === 0 ? (
+                <tr>
+                  <td colSpan={6} className="px-5 py-10 text-center text-muted-foreground">
+                    Belum ada jadwal tayang.
+                  </td>
+                </tr>
+              ) : (
+                jadwals.map((j) => {
+                  const terkunci = j._count.tiket > 0;
+                  return (
+                    <tr key={j.id} className="transition-colors hover:bg-white/[0.03]">
+                      <td className="px-5 py-4">
+                        <p className="font-medium text-foreground">{j.film.judul}</p>
+                        <p className="mt-0.5 text-xs text-muted-foreground">
+                          {j.film.durasiMenit} menit
+                        </p>
+                      </td>
+                      <td className="px-4 py-4">
+                        <span className="inline-flex rounded-md border border-white/10 bg-white/[0.04] px-2.5 py-1 text-xs font-medium text-foreground/90">
+                          {j.studio.nama}
+                        </span>
+                      </td>
+                      <td className="px-4 py-4 tabular-nums text-foreground/90">
+                        {formatWib(j.mulai)} WIB
+                      </td>
+                      <td className="px-4 py-4 font-medium tabular-nums">
+                        Rp{j.harga.toLocaleString("id-ID")}
+                      </td>
+                      <td className="px-4 py-4 text-center">
+                        <span
+                          className={`inline-flex min-w-7 justify-center rounded-md px-2 py-1 text-xs font-semibold tabular-nums ${
+                            terkunci
+                              ? "border border-amber-400/30 bg-amber-400/10 text-amber-200"
+                              : "bg-white/[0.07] text-muted-foreground"
+                          }`}
+                        >
+                          {j._count.tiket}
+                        </span>
+                      </td>
+                      <td className="px-5 py-4 text-right">
+                        {terkunci ? (
+                          <span className="inline-flex rounded-md border border-white/10 bg-white/[0.03] px-3 py-1.5 text-xs text-muted-foreground">
+                            Sudah ada tiket
+                          </span>
+                        ) : (
+                          <div className="inline-flex items-center justify-end gap-2">
+                            <div className="[&_a,button]:rounded-md [&_a,button]:border [&_a,button]:border-sky-400/30 [&_a,button]:bg-sky-400/10 [&_a,button]:px-3 [&_a,button]:py-1.5 [&_a,button]:text-xs [&_a,button]:font-medium [&_a,button]:text-sky-300 [&_a,button]:transition [&_a,button]:hover:bg-sky-400/20">
+                              <UbahJadwalModal jadwal={j} films={films} studios={studios} />
+                            </div>
+                            <form
+                              action={async () => {
+                                "use server";
+                                await deleteJadwal(j.id);
+                              }}
+                            >
+                              <button
+                                type="submit"
+                                className="rounded-md border border-primary/40 bg-primary/10 px-3 py-1.5 text-xs font-medium text-primary transition hover:bg-primary/20"
+                              >
+                                Hapus
+                              </button>
+                            </form>
+                          </div>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })
+              )}
+            </tbody>
+          </table>
+        </div>
       </section>
     </main>
   );
