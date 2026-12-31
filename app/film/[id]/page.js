@@ -1,14 +1,10 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ArrowLeft } from "lucide-react";
 import { prisma } from "@/lib/prisma";
+import { perkayaSatuFilmTMDB } from "@/lib/tmdb";
 
 export const dynamic = "force-dynamic";
-
-function parseFilmId(rawId) {
-  const filmId = Number(rawId);
-  if (!Number.isInteger(filmId) || filmId <= 0) return null;
-  return filmId;
-}
 
 function formatRupiah(nominal) {
   return new Intl.NumberFormat("id-ID", {
@@ -18,13 +14,24 @@ function formatRupiah(nominal) {
   }).format(nominal);
 }
 
-function formatTanggal(tanggal) {
+function formatTanggalGrup(tanggal) {
   return new Intl.DateTimeFormat("id-ID", {
     weekday: "long",
     day: "numeric",
     month: "long",
     year: "numeric",
     timeZone: "Asia/Jakarta",
+  })
+    .format(new Date(tanggal))
+    .toUpperCase();
+}
+
+function kunciTanggal(tanggal) {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Jakarta",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
   }).format(new Date(tanggal));
 }
 
@@ -37,40 +44,18 @@ function formatJam(tanggal) {
   }).format(new Date(tanggal));
 }
 
-function kelompokkanJadwal(jadwalList) {
-  const grup = new Map();
-
-  for (const item of jadwalList) {
-    const kunciTanggal = formatTanggal(item.mulai);
-    if (!grup.has(kunciTanggal)) {
-      grup.set(kunciTanggal, []);
-    }
-    grup.get(kunciTanggal).push(item);
-  }
-
-  return Array.from(grup.entries());
-}
-
 export async function generateMetadata({ params }) {
   const { id } = await params;
-  const filmId = parseFilmId(id);
+  const filmId = Number(id);
+  if (Number.isNaN(filmId)) return { title: "Film Tidak Ditemukan | TixFlix" };
 
-  if (!filmId) {
-    return {
-      title: "Film Tidak Ditemukan | TixFlix",
-    };
-  }
-
-  const film = await prisma.film.findUnique({
+  const filmDb = await prisma.film.findUnique({
     where: { id: filmId },
-    select: { judul: true, sinopsis: true },
+    select: { id: true, judul: true, sinopsis: true, posterUrl: true },
   });
+  if (!filmDb) return { title: "Film Tidak Ditemukan | TixFlix" };
 
-  if (!film) {
-    return {
-      title: "Film Tidak Ditemukan | TixFlix",
-    };
-  }
+  const film = await perkayaSatuFilmTMDB(filmDb);
 
   return {
     title: `${film.judul} | TixFlix`,
@@ -80,187 +65,217 @@ export async function generateMetadata({ params }) {
 
 export default async function DetailFilmPage({ params }) {
   const { id } = await params;
-  const filmId = parseFilmId(id);
+  const filmId = Number(id);
+  if (Number.isNaN(filmId)) notFound();
 
-  if (!filmId) {
-    notFound();
-  }
-
-  const film = await prisma.film.findUnique({
+  const filmDb = await prisma.film.findUnique({
     where: { id: filmId },
     include: {
-      genres: {
-        orderBy: { nama: "asc" },
-      },
+      genres: { orderBy: { nama: "asc" } },
       jadwal: {
         include: {
           studio: true,
-          _count: {
-            select: { tiket: true },
-          },
+          _count: { select: { tiket: true } },
         },
-        orderBy: {
-          mulai: "asc",
-        },
+        orderBy: { mulai: "asc" },
       },
     },
   });
 
-  if (!film) {
-    notFound();
-  }
+  if (!filmDb) notFound();
 
-  const jadwalPerHari = kelompokkanJadwal(film.jadwal);
+  const film = await perkayaSatuFilmTMDB(filmDb);
   const sekarang = new Date();
+  const jadwalAktif = film.jadwal.filter((j) => new Date(j.mulai) >= sekarang);
+
+  // Kelompokkan jadwal berdasarkan tanggal (WIB)
+  const grupTanggal = new Map();
+  for (const j of jadwalAktif) {
+    const key = kunciTanggal(j.mulai);
+    if (!grupTanggal.has(key)) {
+      grupTanggal.set(key, {
+        label: formatTanggalGrup(j.mulai),
+        items: [],
+      });
+    }
+    grupTanggal.get(key).items.push(j);
+  }
+  const daftarHari = Array.from(grupTanggal.values());
 
   return (
-    <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
-      <div className="mb-6">
-        <Link
-          href="/film"
-          className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground transition hover:text-foreground"
-        >
-          &larr; Kembali ke Katalog
-        </Link>
-      </div>
-
-      <section className="grid grid-cols-1 gap-8 border bg-card p-5 md:grid-cols-[280px_1fr] md:p-8">
-        <div className="relative aspect-[2/3] w-full overflow-hidden bg-muted">
-          {film.posterUrl ? (
+    <main className="relative left-1/2 w-screen -translate-x-1/2 bg-background">
+      {/* Banner Backdrop Editorial */}
+      <section className="relative overflow-hidden border-b border-border bg-background">
+        {(film.backdropUrl || film.posterUrl) && (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 overflow-hidden"
+          >
             <img
-              src={film.posterUrl}
-              alt={`Poster ${film.judul}`}
-              className="h-full w-full object-cover"
+              src={film.backdropUrl || film.posterUrl}
+              alt=""
+              className={`h-full w-full object-cover object-center ${
+                film.backdropUrl ? "opacity-45" : "scale-105 opacity-25 blur-md"
+              }`}
             />
-          ) : (
-            <div className="flex h-full w-full items-center justify-center text-sm text-muted-foreground">
-              Tanpa Poster
-            </div>
-          )}
-        </div>
-
-        <div className="flex flex-col">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="bg-primary px-2.5 py-1 text-xs font-semibold text-primary-foreground">
-              {film.durasiMenit} menit
-            </span>
-
-            {film.genres.map((genre) => (
-              <Link
-                key={genre.id}
-                href={`/film?genre=${encodeURIComponent(genre.nama)}`}
-                className="border border-input bg-background px-2.5 py-1 text-xs font-medium text-muted-foreground transition hover:border-accent hover:text-foreground"
-              >
-                {genre.nama}
-              </Link>
-            ))}
+            <div className="absolute inset-0 bg-gradient-to-r from-background via-background/85 to-background/40" />
+            <div className="absolute inset-0 bg-gradient-to-t from-background via-background/40 to-background/60" />
           </div>
+        )}
 
-          <h1 className="font-heading mt-4 text-3xl font-black tracking-tight text-foreground sm:text-4xl">
-            {film.judul}
-          </h1>
+        <div className="relative mx-auto max-w-[1400px] px-6 pb-14 pt-10 sm:px-10 lg:px-12 lg:pb-16">
+          <Link
+            href="/film"
+            className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.16em] text-muted-foreground transition hover:text-foreground"
+          >
+            <ArrowLeft className="size-3.5" />
+            Kembali ke Katalog
+          </Link>
 
-          <div className="mt-6">
-            <h2 className="text-xs font-bold uppercase tracking-widest text-accent">
-              Sinopsis
-            </h2>
-            <p className="mt-2 max-w-2xl leading-relaxed text-muted-foreground">
-              {film.sinopsis}
-            </p>
+          <div className="mt-8 grid grid-cols-1 gap-8 md:grid-cols-[240px_1fr] lg:grid-cols-[280px_1fr] lg:gap-12">
+            <div className="aspect-[2/3] w-full max-w-[280px] overflow-hidden rounded-[4px] border border-white/15 bg-muted shadow-2xl shadow-black/70">
+              {film.posterUrl ? (
+                <img
+                  src={film.posterUrl}
+                  alt={`Poster ${film.judul}`}
+                  className="h-full w-full object-cover"
+                />
+              ) : (
+                <div className="flex h-full items-center justify-center font-mono text-xs uppercase text-muted-foreground">
+                  Tanpa Poster
+                </div>
+              )}
+            </div>
+
+            <div className="flex flex-col justify-end">
+              <p className="flex items-center gap-2 font-mono text-xs uppercase tracking-[0.2em] text-accent">
+                <span className="inline-block size-1.5 bg-primary" />
+                Sedang Tayang
+              </p>
+
+              <h1 className="font-heading mt-3 text-4xl font-black uppercase leading-[0.95] tracking-tight text-foreground sm:text-5xl lg:text-6xl">
+                {film.judul}
+              </h1>
+
+              <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1.5 font-mono text-xs uppercase tracking-widest text-zinc-300">
+                <span>{film.durasiMenit} MNT</span>
+                {film.tahunRilis && (
+                  <>
+                    <span className="text-white/25">|</span>
+                    <span>{film.tahunRilis}</span>
+                  </>
+                )}
+                {film.tmdbRating && (
+                  <>
+                    <span className="text-white/25">|</span>
+                    <span className="font-semibold text-accent">
+                      ★ {film.tmdbRating} TMDB
+                    </span>
+                  </>
+                )}
+              </div>
+
+              {film.genres.length > 0 && (
+                <div className="mt-4 flex flex-wrap gap-2">
+                  {film.genres.map((g) => (
+                    <Link
+                      key={g.id}
+                      href={`/film?genre=${encodeURIComponent(g.nama)}`}
+                      className="border border-white/15 bg-black/30 px-3 py-1 font-mono text-[11px] uppercase tracking-wider text-zinc-200 transition hover:border-accent hover:text-accent"
+                    >
+                      {g.nama}
+                    </Link>
+                  ))}
+                </div>
+              )}
+
+              <p className="mt-6 max-w-2xl text-sm leading-relaxed text-zinc-200/90 sm:text-base">
+                {film.sinopsis}
+              </p>
+            </div>
           </div>
         </div>
       </section>
 
-      <section className="mt-10">
-        <div className="mb-5 flex items-baseline justify-between border-b pb-3">
-          <h2 className="font-heading text-xl font-bold tracking-tight text-foreground">
+      {/* Papan Jadwal Tayang per Tanggal */}
+      <section className="mx-auto max-w-[1400px] px-6 py-14 sm:px-10 lg:px-12">
+        <div className="flex flex-col gap-2 border-b border-border pb-4 sm:flex-row sm:items-end sm:justify-between">
+          <h2 className="font-heading text-3xl font-black tracking-tight text-foreground">
             Jadwal Tayang
           </h2>
-          <span className="text-sm text-muted-foreground">
-            {film.jadwal.length} jadwal
-          </span>
+          <p className="font-mono text-xs uppercase tracking-[0.15em] text-muted-foreground">
+            PILIH JAM UNTUK MEMILIH KURSI
+          </p>
         </div>
 
-        {jadwalPerHari.length === 0 ? (
-          <div className="border border-dashed bg-card p-10 text-center">
-            <p className="text-base font-medium text-foreground">
-              Belum ada jadwal tayang untuk film ini.
+        {daftarHari.length === 0 ? (
+          <div className="mt-8 border border-dashed border-border p-12 text-center">
+            <p className="font-heading text-base font-bold text-foreground">
+              Belum ada jadwal tayang tersedia untuk film ini.
             </p>
             <p className="mt-1 text-sm text-muted-foreground">
-              Coba cek film lain di katalog atau kembali lagi nanti.
+              Silakan cek kembali nanti atau lihat film lain di katalog.
             </p>
           </div>
         ) : (
-          <div className="flex flex-col gap-6">
-            {jadwalPerHari.map(([tanggal, daftar]) => (
-              <div key={tanggal} className="border bg-card p-5">
-                <h3 className="mb-4 text-sm font-bold uppercase tracking-wide text-foreground">
-                  {tanggal}
+          <div className="divide-y divide-border">
+            {daftarHari.map((hari) => (
+              <div key={hari.label} className="py-8">
+                <h3 className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-accent">
+                  {hari.label}
                 </h3>
 
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                  {daftar.map((item) => {
-                    const totalKursi =
-                      item.studio.jumlahBaris * item.studio.kursiPerBaris;
-                    const sisaKursi = Math.max(
-                      0,
-                      totalKursi - item._count.tiket
-                    );
-                    const sudahLewat = new Date(item.mulai) < sekarang;
-                    const penuh = sisaKursi === 0;
-                    const tidakTersedia = sudahLewat || penuh;
+                <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                  {hari.items.map((j) => {
+                    const kapasitas =
+                      j.studio.jumlahBaris * j.studio.kursiPerBaris;
+                    const sisa = Math.max(0, kapasitas - j._count.tiket);
+                    const penuh = sisa === 0;
 
-                    return (
+                    // Sesuaikan rute booking ini kalau rute pilih kursi Bagas berbeda
+                    const bookingHref = `/pesan/${j.id}`;
+
+                    return penuh ? (
                       <div
-                        key={item.id}
-                        className={`flex flex-col justify-between border p-4 transition ${
-                          tidakTersedia
-                            ? "bg-background/60 opacity-60"
-                            : "border-input bg-background hover:border-accent/60"
-                        }`}
+                        key={j.id}
+                        className="flex flex-col justify-between border border-border bg-background/50 p-4 opacity-50"
                       >
-                        <div className="flex items-start justify-between gap-3">
-                          <div>
-                            <p className="text-lg font-bold text-foreground">
-                              {formatJam(item.mulai)} WIB
-                            </p>
-                            <p className="mt-0.5 text-sm font-medium text-muted-foreground">
-                              {item.studio.nama}
-                            </p>
-                          </div>
-
-                          <span
-                            className={`px-2 py-0.5 text-xs font-medium ${
-                              sudahLewat
-                                ? "bg-muted text-muted-foreground"
-                                : penuh
-                                  ? "bg-destructive/15 text-destructive"
-                                  : "bg-emerald-500/15 text-emerald-400"
-                            }`}
-                          >
-                            {sudahLewat
-                              ? "Selesai"
-                              : penuh
-                                ? "Penuh"
-                                : `Sisa ${sisaKursi} kursi`}
+                        <div className="flex items-baseline justify-between">
+                          <span className="font-mono text-2xl font-bold text-muted-foreground">
+                            {formatJam(j.mulai)}
+                          </span>
+                          <span className="font-mono text-[11px] uppercase text-muted-foreground">
+                            PENUH
                           </span>
                         </div>
-
-                        <div className="mt-4 flex items-center justify-between border-t pt-3">
-                          <span className="text-sm font-semibold text-foreground">
-                            {formatRupiah(item.harga)}
-                          </span>
-
-                          {/* Ubah jadi <Link href={`/pesan/${item.id}`}> pas route pemesanan udah siap */}
-                          <span className="text-xs font-medium text-muted-foreground">
-                            {sudahLewat
-                              ? "Jadwal lewat"
-                              : penuh
-                                ? "Kursi habis"
-                                : `${totalKursi} kapasitas`}
-                          </span>
+                        <div className="mt-3 flex items-center justify-between border-t border-border pt-2.5 font-mono text-xs text-muted-foreground">
+                          <span>{j.studio.nama}</span>
+                          <span>{formatRupiah(j.harga)}</span>
                         </div>
                       </div>
+                    ) : (
+                      <Link
+                        key={j.id}
+                        href={bookingHref}
+                        className="group flex flex-col justify-between border border-border bg-card p-4 transition hover:border-primary hover:bg-primary/5"
+                      >
+                        <div className="flex items-baseline justify-between">
+                          <span className="font-mono text-2xl font-bold text-foreground transition-colors group-hover:text-accent">
+                            {formatJam(j.mulai)}
+                          </span>
+                          <span className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
+                            WIB · Sisa {sisa}
+                          </span>
+                        </div>
+                        <div className="mt-3 flex items-center justify-between border-t border-border pt-2.5 font-mono text-xs">
+                          <span className="text-muted-foreground">
+                            {j.studio.nama}
+                          </span>
+                          <span className="font-semibold text-foreground">
+                            {formatRupiah(j.harga)}
+                          </span>
+                        </div>
+                      </Link>
                     );
                   })}
                 </div>
