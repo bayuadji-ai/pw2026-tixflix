@@ -1,57 +1,42 @@
 import Link from "next/link";
 
-export default function MovieCard({ film }) {
+export default function MovieCard({ film, index }) {
+  const nomor =
+    typeof index === "number"
+      ? String(index).padStart(2, "0")
+      : film.genres?.[0]?.nama || "FILM";
+
   return (
-    <Link
-      href={`/film/${film.id}`}
-      className="group flex flex-col overflow-hidden rounded-xl border bg-card transition hover:-translate-y-1 hover:border-accent/50"
-    >
-      <div className="relative aspect-[2/3] w-full overflow-hidden bg-muted">
+    <Link href={`/film/${film.id}`} className="group flex flex-col">
+      <div className="mb-2 flex items-center justify-between font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
+        <span>{nomor}</span>
+        <span>{film.durasiMenit} MNT</span>
+      </div>
+
+      <div className="relative aspect-[2/3] w-full overflow-hidden rounded-[4px] border border-border bg-muted">
         {film.posterUrl ? (
           <img
             src={film.posterUrl}
             alt={`Poster ${film.judul}`}
             loading="lazy"
-            className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+            className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]"
           />
         ) : (
-          <div className="flex h-full w-full items-center justify-center text-sm text-muted-foreground">
+          <div className="flex h-full w-full items-center justify-center font-mono text-xs uppercase text-muted-foreground">
             Tanpa Poster
           </div>
         )}
-
-        <span className="absolute right-2 top-2 rounded-md bg-black/75 px-2 py-1 text-xs font-medium text-white backdrop-blur-sm">
-          {film.durasiMenit} mnt
-        </span>
       </div>
 
-      <div className="flex flex-1 flex-col p-4">
-        <h3 className="font-heading line-clamp-1 text-base font-bold text-foreground transition-colors group-hover:text-accent">
+      <div className="mt-3">
+        <h3 className="font-heading line-clamp-1 text-base font-bold tracking-tight text-foreground transition-colors group-hover:text-accent">
           {film.judul}
         </h3>
-
-        {film.genres && film.genres.length > 0 && (
-          <div className="mt-2 flex flex-wrap gap-1.5">
-            {film.genres.slice(0, 3).map((genre) => (
-              <span
-                key={genre.id}
-                className="rounded-full border bg-muted px-2.5 py-0.5 text-xs font-medium text-muted-foreground"
-              >
-                {genre.nama}
-              </span>
-            ))}
-          </div>
-        )}
-
-        <p className="mt-2.5 line-clamp-2 text-sm text-muted-foreground">
-          {film.sinopsis}
+        <p className="mt-0.5 line-clamp-1 text-xs text-muted-foreground">
+          {film.genres?.length > 0
+            ? film.genres.map((g) => g.nama).join(" · ")
+            : "Sedang Tayang"}
         </p>
-
-        <div className="mt-auto pt-4">
-          <span className="inline-flex items-center text-sm font-medium text-accent group-hover:underline">
-            Lihat Jadwal &rarr;
-          </span>
-        </div>
       </div>
     </Link>
   );
