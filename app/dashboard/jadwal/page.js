@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/session";
 import { createJadwal, deleteJadwal } from "./actions";
@@ -8,6 +9,8 @@ export const metadata = {
   title: "Kelola Jadwal | TixFlix",
 };
 
+const PAGE_SIZE = 6;
+
 function formatWib(date) {
   return new Intl.DateTimeFormat("id-ID", {
     timeZone: "Asia/Jakarta",
@@ -16,24 +19,47 @@ function formatWib(date) {
   }).format(new Date(date));
 }
 
-export default async function JadwalPage() {
+function buildPageHref(page) {
+  return page <= 1 ? "/dashboard/jadwal" : `/dashboard/jadwal?page=${page}`;
+}
+
+export default async function JadwalPage({ searchParams }) {
   await requireAdmin();
 
-  const [jadwals, films, studios] = await Promise.all([
-    prisma.jadwal.findMany({
-      include: {
-        film: { select: { judul: true, durasiMenit: true } },
-        studio: { select: { nama: true } },
-        _count: { select: { tiket: true } },
-      },
-      orderBy: { mulai: "asc" },
+  const resolvedParams = await searchParams;
+  const rawPage = Number(resolvedParams?.page ?? 1);
+  const requestedPage =
+    Number.isFinite(rawPage) && rawPage >= 1 ? Math.floor(rawPage) : 1;
+
+  const [totalJadwal, ticketAgg, lockedCount, films, studios] = await Promise.all([
+    prisma.jadwal.count(),
+    prisma.tiket.aggregate({ _count: { _all: true } }),
+    prisma.jadwal.count({
+      where: { tiket: { some: {} } },
     }),
     prisma.film.findMany({ orderBy: { judul: "asc" } }),
     prisma.studio.findMany({ orderBy: { nama: "asc" } }),
   ]);
 
-  const totalTiket = jadwals.reduce((acc, j) => acc + j._count.tiket, 0);
-  const jadwalTerkunci = jadwals.filter((j) => j._count.tiket > 0).length;
+  const totalPages = Math.max(1, Math.ceil(totalJadwal / PAGE_SIZE));
+  const currentPage = Math.min(requestedPage, totalPages);
+  const skip = (currentPage - 1) * PAGE_SIZE;
+
+  const jadwals = await prisma.jadwal.findMany({
+    skip,
+    take: PAGE_SIZE,
+    include: {
+      film: { select: { judul: true, durasiMenit: true } },
+      studio: { select: { nama: true } },
+      _count: { select: { tiket: true } },
+    },
+    orderBy: { mulai: "asc" },
+  });
+
+  const totalTiket = ticketAgg?._count?._all ?? 0;
+  const jadwalTerkunci = lockedCount;
+  const startItem = totalJadwal === 0 ? 0 : skip + 1;
+  const endItem = Math.min(skip + jadwals.length, totalJadwal);
 
   return (
     <main className="space-y-6 p-6">
@@ -50,7 +76,7 @@ export default async function JadwalPage() {
             <p className="text-[11px] uppercase tracking-wider text-muted-foreground">
               Total Jadwal
             </p>
-            <p className="mt-1 text-xl font-bold tabular-nums">{jadwals.length}</p>
+            <p className="mt-1 text-xl font-bold tabular-nums">{totalJadwal}</p>
           </div>
 
           <div className="rounded-lg border border-white/10 bg-card px-4 py-3">
@@ -79,9 +105,11 @@ export default async function JadwalPage() {
       </section>
 
       <section className="overflow-hidden rounded-lg border border-white/10 bg-card">
-        <div className="flex items-center justify-between border-b border-white/10 px-5 py-3.5">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 px-5 py-3.5">
           <h2 className="text-sm font-semibold tracking-wide">Daftar Jadwal Tayang</h2>
-          <span className="text-xs text-muted-foreground">Urut berdasarkan jam mulai</span>
+          <span className="text-xs text-muted-foreground">
+            Menampilkan {startItem}–{endItem} dari {totalJadwal} jadwal • Urut jam mulai
+          </span>
         </div>
 
         <div className="overflow-x-auto">
@@ -169,6 +197,61 @@ export default async function JadwalPage() {
             </tbody>
           </table>
         </div>
+
+        {totalPages > 1 && (
+          <nav
+            aria-label="Navigasi halaman jadwal"
+            className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 px-5 py-3.5"
+          >
+            <p className="text-xs text-muted-foreground">
+              Halaman <span className="font-semibold text-foreground">{currentPage}</span> dari{" "}
+              <span className="font-semibold text-foreground">{totalPages}</span>
+            </p>
+
+            <div className="flex items-center gap-1.5">
+              {currentPage > 1 ? (
+                <Link
+                  href={buildPageHref(currentPage - 1)}
+                  className="rounded-md border border-white/10 bg-white/[0.03] px-3 py-1.5 text-xs font-medium transition hover:bg-white/[0.08]"
+                >
+                  Sebelumnya
+                </Link>
+              ) : (
+                <span className="cursor-not-allowed rounded-md border border-white/10 px-3 py-1.5 text-xs opacity-40">
+                  Sebelumnya
+                </span>
+              )}
+
+              {Array.from({ length: totalPages }, (_, idx) => idx + 1).map((pageNum) => (
+                <Link
+                  key={pageNum}
+                  href={buildPageHref(pageNum)}
+                  aria-current={pageNum === currentPage ? "page" : undefined}
+                  className={`rounded-md border px-3 py-1.5 text-xs font-medium tabular-nums transition ${
+                    pageNum === currentPage
+                      ? "border-primary bg-primary text-primary-foreground"
+                      : "border-white/10 bg-white/[0.03] hover:bg-white/[0.08]"
+                  }`}
+                >
+                  {pageNum}
+                </Link>
+              ))}
+
+              {currentPage < totalPages ? (
+                <Link
+                  href={buildPageHref(currentPage + 1)}
+                  className="rounded-md border border-white/10 bg-white/[0.03] px-3 py-1.5 text-xs font-medium transition hover:bg-white/[0.08]"
+                >
+                  Berikutnya
+                </Link>
+              ) : (
+                <span className="cursor-not-allowed rounded-md border border-white/10 px-3 py-1.5 text-xs opacity-40">
+                  Berikutnya
+                </span>
+              )}
+            </div>
+          </nav>
+        )}
       </section>
     </main>
   );
