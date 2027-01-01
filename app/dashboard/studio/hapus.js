@@ -15,9 +15,13 @@ export default function TombolHapus({ id, nama }) {
       className="inline-flex items-center gap-2"
     >
       <input type="hidden" name="id" value={id} />
-      <Button variant="outline" disabled={pending}>
+      <button
+        type="submit"
+        disabled={pending}
+        className="rounded-md border border-primary/40 bg-primary/10 px-3 py-1.5 text-xs font-medium text-primary transition hover:bg-primary/20"
+      >
         Hapus
-      </Button>
+      </button>
       {pesan && (
         <span role="alert" className="text-destructive">
           {pesan}
