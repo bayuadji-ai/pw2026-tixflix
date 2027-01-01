@@ -77,13 +77,13 @@ export default async function Page({ searchParams }) {
               <TableHead>Genre</TableHead>
               <TableHead>Durasi</TableHead>
               <TableHead>Jadwal</TableHead>
-              <TableHead>Aksi</TableHead>
+              <TableHead className="text-right">Aksi</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {films.map((f) => (
               <TableRow key={f.id}>
-                <TableCell className="align-top font-semibold">
+                <TableCell className="font-semibold">
                   <div className="flex items-center gap-3">
                     <img
                       src={f.posterUrl}
@@ -94,7 +94,7 @@ export default async function Page({ searchParams }) {
                     <span>{f.judul}</span>
                   </div>
                 </TableCell>
-                <TableCell className="align-top">
+                <TableCell>
                   <div className="flex flex-wrap gap-1">
                     {f.genres.map((g) => (
                       <span
@@ -106,14 +106,10 @@ export default async function Page({ searchParams }) {
                     ))}
                   </div>
                 </TableCell>
-                <TableCell className="align-top">
-                  {f.durasiMenit} mnt
-                </TableCell>
-                <TableCell className="align-top">
-                  {f._count.jadwal} jadwal
-                </TableCell>
-                <TableCell className="align-top">
-                  <div className="flex items-start gap-3">
+                <TableCell>{f.durasiMenit} mnt</TableCell>
+                <TableCell>{f._count.jadwal} jadwal</TableCell>
+                <TableCell className="text-right">
+                  <div className="inline-flex items-start justify-end gap-2">
                     <FormUbah film={f} genres={genres} />
                     <TombolHapus id={f.id} judul={f.judul} />
                   </div>

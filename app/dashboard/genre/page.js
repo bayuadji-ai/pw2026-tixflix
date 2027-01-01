@@ -71,7 +71,7 @@ export default async function Page({ searchParams }) {
             <TableRow>
               <TableHead>Nama</TableHead>
               <TableHead>Jumlah Film</TableHead>
-              <TableHead>Aksi</TableHead>
+              <TableHead className="text-right">Aksi</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -79,9 +79,11 @@ export default async function Page({ searchParams }) {
               <TableRow key={g.id}>
                 <TableCell className="font-semibold">{g.nama}</TableCell>
                 <TableCell>{g._count.films} film</TableCell>
-                <TableCell className="flex items-start gap-3">
-                  <FormUbah genre={g} />
-                  <TombolHapus id={g.id} nama={g.nama} />
+                <TableCell className="text-right">
+                  <div className="inline-flex items-start justify-end gap-2">
+                    <FormUbah genre={g} />
+                    <TombolHapus id={g.id} nama={g.nama} />
+                  </div>
                 </TableCell>
               </TableRow>
             ))}
