@@ -14,16 +14,17 @@ export default function JadwalForm({ films, studios, onSubmit }) {
     setError("");
     setSuccess("");
 
-    const formData = new FormData(e.currentTarget);
+    const form = e.currentTarget;
+    const formData = new FormData(form);
 
     startTransition(async () => {
       const res = await onSubmit(formData);
-      if (res?.error) {
-        setError(res.error);
+      if (!res?.ok) {
+        setError(res?.message || "Gagal menambahkan jadwal.");
         return;
       }
-      setSuccess("Jadwal berhasil ditambahkan.");
-      e.currentTarget.reset();
+      setSuccess(res.message || "Jadwal berhasil ditambahkan.");
+      form.reset();
       router.refresh();
     });
   }
