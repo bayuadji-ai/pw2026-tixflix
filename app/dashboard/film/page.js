@@ -46,6 +46,7 @@ export default async function Page({ searchParams }) {
     prisma.genre.findMany({ orderBy: { nama: "asc" } }),
   ]);
   const totalHalaman = Math.max(1, Math.ceil(total / PER_HALAMAN));
+  const daftarHalaman = Array.from({ length: totalHalaman }, (_, i) => i + 1);
   const link = (n) => ({
     pathname: "/dashboard/film",
     query: keyword ? { cari: keyword, page: n } : { page: n },
@@ -118,24 +119,70 @@ export default async function Page({ searchParams }) {
             ))}
           </TableBody>
         </Table>
+
         {films.length === 0 && (
           <p className="p-4 text-muted-foreground">Film tidak ditemukan.</p>
         )}
-      </div>
 
-      <div className="flex items-center gap-4 text-sm">
-        {halaman > 1 && (
-          <Link href={link(halaman - 1)} className="underline">
-            Sebelumnya
-          </Link>
-        )}
-        <span>
-          Halaman {halaman} dari {totalHalaman}
-        </span>
-        {halaman < totalHalaman && (
-          <Link href={link(halaman + 1)} className="underline">
-            Berikutnya
-          </Link>
+        {total > 0 && (
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t px-4 py-3">
+            <p className="text-xs text-muted-foreground">
+              Halaman {halaman} dari {totalHalaman}
+            </p>
+            <div className="flex items-center gap-1.5">
+              {halaman > 1 ? (
+                <Link
+                  href={link(halaman - 1)}
+                  className="inline-flex h-8 items-center justify-center rounded-md border border-white/10 bg-white/[0.03] px-3 text-xs font-medium text-foreground transition hover:bg-white/10"
+                >
+                  Sebelumnya
+                </Link>
+              ) : (
+                <span
+                  aria-disabled="true"
+                  className="inline-flex h-8 cursor-not-allowed items-center justify-center rounded-md border border-white/10 bg-white/[0.02] px-3 text-xs font-medium text-muted-foreground/50"
+                >
+                  Sebelumnya
+                </span>
+              )}
+
+              {daftarHalaman.map((n) =>
+                n === halaman ? (
+                  <span
+                    key={n}
+                    aria-current="page"
+                    className="inline-flex h-8 min-w-8 items-center justify-center rounded-md border border-primary bg-primary px-2 text-xs font-semibold text-primary-foreground"
+                  >
+                    {n}
+                  </span>
+                ) : (
+                  <Link
+                    key={n}
+                    href={link(n)}
+                    className="inline-flex h-8 min-w-8 items-center justify-center rounded-md border border-white/10 bg-white/[0.03] px-2 text-xs font-medium text-foreground transition hover:bg-white/10"
+                  >
+                    {n}
+                  </Link>
+                )
+              )}
+
+              {halaman < totalHalaman ? (
+                <Link
+                  href={link(halaman + 1)}
+                  className="inline-flex h-8 items-center justify-center rounded-md border border-white/10 bg-white/[0.03] px-3 text-xs font-medium text-foreground transition hover:bg-white/10"
+                >
+                  Berikutnya
+                </Link>
+              ) : (
+                <span
+                  aria-disabled="true"
+                  className="inline-flex h-8 cursor-not-allowed items-center justify-center rounded-md border border-white/10 bg-white/[0.02] px-3 text-xs font-medium text-muted-foreground/50"
+                >
+                  Berikutnya
+                </span>
+              )}
+            </div>
+          </div>
         )}
       </div>
     </main>
