@@ -21,9 +21,11 @@ export default function LoginForm() {
 
     if (error) {
       setPesan(
-        error.status === 401
-          ? "Email atau password salah"
-          : error.message || "Gagal masuk",
+        error.status === 429
+          ? "Terlalu banyak percobaan, tunggu sebentar"
+          : error.status === 401
+            ? "Email atau password salah"
+            : error.message || "Gagal masuk",
       );
       setLoading(false);
       return;
