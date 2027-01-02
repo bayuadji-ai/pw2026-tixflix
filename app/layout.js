@@ -30,6 +30,7 @@ const kolom = [
     [
       ["/login", "Masuk"],
       ["/register", "Daftar"],
+      ["/riwayat", "Riwayat"],
     ],
   ],
 ];

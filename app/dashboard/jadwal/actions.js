@@ -133,3 +133,55 @@ export async function deleteJadwal(id) {
   revalidatePath("/dashboard");
   return { ok: true, message: "Jadwal berhasil dihapus." };
 }
+
+export async function deleteExpiredUnusedJadwal() {
+  await requireAdmin();
+
+  const now = new Date();
+  const nowMs = now.getTime();
+
+  const kandidat = await prisma.jadwal.findMany({
+    where: {
+      mulai: { lte: now },
+      tiket: { none: {} },
+    },
+    select: {
+      id: true,
+      mulai: true,
+      film: { select: { durasiMenit: true } },
+    },
+  });
+
+  const idsSelesai = kandidat
+    .filter((item) => {
+      const selesaiMs =
+        new Date(item.mulai).getTime() + item.film.durasiMenit * 60 * 1000;
+      return selesaiMs <= nowMs;
+    })
+    .map((item) => item.id);
+
+  if (idsSelesai.length === 0) {
+    return {
+      ok: true,
+      message: "Tidak ada jadwal selesai (0 tiket) yang bisa dihapus.",
+      deletedCount: 0,
+    };
+  }
+
+  const result = await prisma.jadwal.deleteMany({
+    where: {
+      id: { in: idsSelesai },
+      tiket: { none: {} },
+    },
+  });
+
+  revalidatePath("/dashboard/jadwal");
+  revalidatePath("/dashboard");
+  revalidatePath("/film");
+
+  return {
+    ok: true,
+    message: `${result.count} jadwal selesai (0 tiket) berhasil dihapus.`,
+    deletedCount: result.count,
+  };
+}
