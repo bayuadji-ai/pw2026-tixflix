@@ -11,6 +11,7 @@ const menu = [
   { href: "/film", label: "Film" },
   { href: "/populer", label: "Populer" },
   { href: "/tentang", label: "Tentang" },
+  { href: "/riwayat", label: "Riwayat" },
 ];
 
 export default function Navbar() {
