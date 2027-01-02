@@ -1,16 +1,11 @@
-import Link from "next/link";
-import { notFound } from "next/navigation";
-import { prisma } from "@/lib/prisma";
-import { getSession } from "@/lib/session";
-import {
-  buildSeatRows,
-  formatJamWIB,
-  formatRupiah,
-  formatTanggalWIB,
-} from "@/lib/booking";
-import SeatPicker from "./seat-picker";
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { prisma } from '@/lib/prisma';
+import { requireUser } from '@/lib/session';
+import { buildSeatRows, formatJamWIB, formatRupiah, formatTanggalWIB } from '@/lib/booking';
+import SeatPicker from './seat-picker';
 
-export const dynamic = "force-dynamic";
+export const dynamic = 'force-dynamic';
 
 export default async function PesanJadwalPage({ params }) {
   const { jadwalId: jadwalIdRaw } = await params;
@@ -19,19 +14,19 @@ export default async function PesanJadwalPage({ params }) {
     notFound();
   }
 
-  const [jadwal, session] = await Promise.all([
-    prisma.jadwal.findUnique({
-      where: { id: jadwalId },
-      include: {
-        film: true,
-        studio: true,
-        tiket: {
-          select: { nomorKursi: true },
-        },
+  // Ini kuncinya: kalau belum login, otomatis redirect ke /login?callbackUrl=/pesan/[jadwalId]
+  const session = await requireUser(`/pesan/${jadwalId}`);
+
+  const jadwal = await prisma.jadwal.findUnique({
+    where: { id: jadwalId },
+    include: {
+      film: true,
+      studio: true,
+      tiket: {
+        select: { nomorKursi: true },
       },
-    }),
-    getSession(),
-  ]);
+    },
+  });
 
   if (!jadwal) {
     notFound();
@@ -47,13 +42,10 @@ export default async function PesanJadwalPage({ params }) {
     <main className="mx-auto max-w-5xl space-y-8 px-4 py-10">
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/15 pb-6">
         <div className="space-y-1">
-          <p className="text-xs uppercase tracking-widest text-[#fb7185]">
-            Pilih Kursi & Pemesanan
-          </p>
+          <p className="text-xs uppercase tracking-widest text-[#fb7185]">Pilih Kursi & Pemesanan</p>
           <h1 className="text-3xl font-bold text-white">{jadwal.film.judul}</h1>
           <p className="text-sm text-white/70">
-            {jadwal.studio.nama} · {formatTanggalWIB(jadwal.mulai)} ·{" "}
-            {formatJamWIB(jadwal.mulai)} · Harga {formatRupiah(jadwal.harga)} / kursi
+            {jadwal.studio.nama} · {formatTanggalWIB(jadwal.mulai)} · {formatJamWIB(jadwal.mulai)} · Harga {formatRupiah(jadwal.harga)} / kursi
           </p>
         </div>
 
@@ -69,19 +61,6 @@ export default async function PesanJadwalPage({ params }) {
           </Link>
         </div>
       </div>
-
-      {!session && (
-        <div className="rounded border border-amber-400/40 bg-amber-500/10 px-4 py-3 text-sm text-amber-100">
-          Kamu bisa melihat denah kursi dulu, tapi perlu{" "}
-          <Link
-            href={`/login?callbackUrl=${encodeURIComponent(`/pesan/${jadwal.id}`)}`}
-            className="underline font-semibold"
-          >
-            login
-          </Link>{" "}
-          untuk mengonfirmasi pesanan.
-        </div>
-      )}
 
       <SeatPicker
         jadwalId={jadwal.id}
