@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { prisma } from '@/lib/prisma';
 import { requireUser } from '@/lib/session';
 import { formatJamWIB, formatRupiah, formatTanggalWIB } from '@/lib/booking';
+import ETicketButton from './eticket-button';
 
 export const dynamic = 'force-dynamic';
 
@@ -89,6 +90,17 @@ export default async function RiwayatPage({ searchParams }) {
                     <p className="text-xs text-white/50">Total Bayar</p>
                     <p className="text-base font-bold text-white">{formatRupiah(item.totalHarga)}</p>
                   </div>
+                </div>
+                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-3">
+                  <span className="text-xs text-white/50">Tunjukkan QR code ini saat masuk studio</span>
+                  <ETicketButton
+                    kode={item.kode}
+                    film={item.jadwal.film.judul}
+                    studio={item.jadwal.studio.nama}
+                    jadwal={`${formatTanggalWIB(item.jadwal.mulai)} ${formatJamWIB(item.jadwal.mulai)}`}
+                    kursi={kursi || '-'}
+                    total={formatRupiah(item.totalHarga)}
+                  />
                 </div>
               </article>
             );
